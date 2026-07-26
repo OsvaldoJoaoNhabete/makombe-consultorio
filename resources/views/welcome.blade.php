@@ -36,19 +36,13 @@
     <style>
         .bg-makombe-gradient { background: linear-gradient(135deg, #4c1d95 0%, #5b21b6 50%, #6d28d9 100%); }
         .text-makombe-gradient { background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-        
         .hero-overlay { background: linear-gradient(135deg, rgba(76, 29, 149, 0.92) 0%, rgba(91, 33, 182, 0.85) 100%); }
-        
         .nav-scrolled { background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(10px); box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05); }
-        
         .service-card { transition: all 0.3s ease; }
         .service-card:hover { transform: translateY(-8px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04); }
-        
         .glass-footer { background: rgba(76, 29, 149, 0.95); backdrop-filter: blur(12px); }
-        
         @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-10px); } }
         .animate-float { animation: float 4s ease-in-out infinite; }
-        
         @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         .animate-fade-in-up { animation: fadeInUp 0.8s ease-out forwards; }
     </style>
@@ -61,8 +55,6 @@
     <nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-white/90 backdrop-blur-md border-b border-slate-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between h-20">
-                
-                <!-- Logo -->
                 <a href="#home" class="flex items-center gap-3 group">
                     <div class="w-12 h-12 bg-white rounded-xl shadow-md flex items-center justify-center overflow-hidden border border-slate-100 group-hover:shadow-lg transition">
                         @if(file_exists(public_path('images/logo-mcm.png')))
@@ -77,7 +69,6 @@
                     </div>
                 </a>
 
-                <!-- Menu Desktop -->
                 <div class="hidden lg:flex items-center gap-8">
                     <a href="#home" class="text-sm font-semibold text-slate-600 hover:text-makombe-700 transition">Início</a>
                     <a href="#servicos" class="text-sm font-semibold text-slate-600 hover:text-makombe-700 transition">Serviços</a>
@@ -86,15 +77,12 @@
                     <a href="#contactos" class="text-sm font-semibold text-slate-600 hover:text-makombe-700 transition">Contactos</a>
                 </div>
 
-                <!-- Botões de Ação -->
                 <div class="hidden lg:flex items-center gap-3">
-                  
                     <a href="{{ route('login') }}" class="px-5 py-2.5 bg-makombe-700 hover:bg-makombe-800 text-white font-bold rounded-xl transition text-sm shadow-lg shadow-makombe-500/30">
                         <i class="fas fa-user-shield mr-1"></i> Entrar
                     </a>
                 </div>
 
-                <!-- Botão Mobile -->
                 <button id="mobileMenuBtn" class="lg:hidden text-slate-700 text-2xl p-2">
                     <i class="fas fa-bars"></i>
                 </button>
@@ -125,14 +113,11 @@
     <!-- HERO SECTION -->
     <!-- ============================================ -->
     <section id="home" class="relative min-h-screen flex items-center pt-20 overflow-hidden">
-        <!-- Background Image -->
         <div class="absolute inset-0 z-0">
             <img src="https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=1920&q=80" alt="Consultório Médico" class="w-full h-full object-cover">
         </div>
-        <!-- Overlay -->
         <div class="hero-overlay absolute inset-0 z-10"></div>
 
-        <!-- Content -->
         <div class="relative z-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
             <div class="grid lg:grid-cols-2 gap-12 items-center">
                 <div class="text-white animate-fade-in-up">
@@ -154,21 +139,8 @@
                             <i class="fas fa-user-plus"></i>
                             <span>Criar Conta Grátis</span>
                         </a>
-                        <!-- Botão Flutuante WhatsApp (Sugestão 12) -->
-<a href="https://wa.me/258841178857?text=Olá,%20gostaria%20de%20mais%20informações%20sobre%20o%20Makombe%20Consultório." 
-   target="_blank" 
-   rel="noopener noreferrer"
-   class="fixed bottom-6 right-6 z-50 bg-[#25D366] hover:bg-[#20bd5a] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 group animate-pulse"
-   title="Fale connosco no WhatsApp">
-    <i class="fab fa-whatsapp text-3xl"></i>
-    <!-- Tooltip ao passar o rato -->
-    <span class="absolute right-full mr-3 bg-gray-800 text-white text-xs px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg pointer-events-none">
-        Fale connosco (84 117 88 57)
-    </span>
-</a>
                     </div>
 
-                    <!-- Stats -->
                     <div class="grid grid-cols-3 gap-6 mt-12 pt-8 border-t border-white/20">
                         <div>
                             <p class="text-3xl md:text-4xl font-black text-emerald-300">+5k</p>
@@ -185,7 +157,6 @@
                     </div>
                 </div>
 
-                <!-- Floating Card (Desktop only) -->
                 <div class="hidden lg:block animate-float">
                     <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-md ml-auto border border-slate-100">
                         <div class="flex items-center gap-4 mb-6">
@@ -241,7 +212,6 @@
                 @forelse($services as $service)
                     <div class="service-card bg-white rounded-2xl p-8 border border-slate-100 shadow-sm relative overflow-hidden group">
                         <div class="absolute top-0 right-0 w-32 h-32 bg-makombe-50 rounded-full -mr-16 -mt-16 transition group-hover:bg-makombe-100"></div>
-                        
                         <div class="relative z-10">
                             <div class="w-16 h-16 bg-makombe-100 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-makombe-600 transition-colors duration-300">
                                 <i class="fas {{ $service->icon ?? 'fa-stethoscope' }} text-makombe-700 text-2xl group-hover:text-white transition-colors duration-300"></i>
@@ -254,7 +224,6 @@
                         </div>
                     </div>
                 @empty
-                    <!-- Fallback se não houver serviços no DB -->
                     <div class="col-span-3 text-center py-12 text-slate-500">
                         <i class="fas fa-stethoscope text-6xl text-slate-300 mb-4"></i>
                         <p class="text-lg">Serviços em breve...</p>
@@ -270,8 +239,6 @@
     <section id="sobre" class="py-24 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid lg:grid-cols-2 gap-16 items-center">
-                
-                <!-- Imagem -->
                 <div class="relative">
                     @php $aboutImagePath = \App\Models\SiteSetting::get('about_image_path'); @endphp
                     @if($aboutImagePath && file_exists(storage_path('app/public/' . $aboutImagePath)))
@@ -280,7 +247,6 @@
                         <img src="https://images.unsplash.com/photo-1551190822-a9333d879b1f?w=800&q=80" alt="Equipa Makombe" class="rounded-3xl shadow-2xl w-full object-cover h-[500px]">
                     @endif
                     
-                    <!-- Card Flutuante -->
                     <div class="absolute -bottom-8 -right-8 bg-white rounded-2xl shadow-xl p-6 hidden md:block border border-slate-100">
                         <div class="flex items-center gap-4">
                             <div class="w-16 h-16 bg-emerald-100 rounded-2xl flex items-center justify-center">
@@ -294,7 +260,6 @@
                     </div>
                 </div>
 
-                <!-- Texto -->
                 <div>
                     <span class="inline-block px-4 py-1.5 bg-emerald-100 text-emerald-700 text-sm font-black rounded-full mb-4 uppercase tracking-wider">{{ $settings['about_subtitle'] ?? 'Sobre Nós' }}</span>
                     <h2 class="text-4xl md:text-5xl font-black text-slate-900 mb-6 leading-tight">
@@ -307,7 +272,6 @@
                         {{ $settings['about_paragraph_2'] ?? 'Nossa missão é proporcionar saúde acessível, humana e de excelência, utilizando tecnologia moderna e seguindo os mais altos padrões éticos e profissionais.' }}
                     </p>
 
-                    <!-- Características -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-8">
                         <div class="flex items-start gap-3">
                             <div class="w-10 h-10 bg-emerald-100 rounded-lg flex items-center justify-center flex-shrink-0 mt-1">
@@ -382,11 +346,9 @@
                                     <i class="fas fa-user-md text-6xl"></i>
                                 </div>
                             @endif
-                            <!-- Overlay social -->
                             <div class="absolute inset-0 bg-makombe-900/80 opacity-0 group-hover:opacity-100 transition duration-300 flex items-center justify-center gap-3">
                                 @if($member->facebook) <a href="{{ $member->facebook }}" target="_blank" class="w-10 h-10 bg-white text-makombe-700 rounded-full flex items-center justify-center hover:bg-makombe-100 transition"><i class="fab fa-facebook-f"></i></a> @endif
                                 @if($member->linkedin) <a href="{{ $member->linkedin }}" target="_blank" class="w-10 h-10 bg-white text-makombe-700 rounded-full flex items-center justify-center hover:bg-makombe-100 transition"><i class="fab fa-linkedin-in"></i></a> @endif
-                                @if($member->whatsapp) <a href="https://wa.me/{{ $member->whatsapp }}" target="_blank" class="w-10 h-10 bg-white text-emerald-600 rounded-full flex items-center justify-center hover:bg-emerald-50 transition"><i class="fab fa-whatsapp"></i></a> @endif
                             </div>
                         </div>
                         <div class="p-6 text-center">
@@ -421,7 +383,6 @@
             </div>
 
             <div class="grid lg:grid-cols-2 gap-12">
-                <!-- Informações -->
                 <div class="space-y-6">
                     @php
                         $contacts = \App\Models\ContactInfo::where('is_active', true)->orderBy('order')->get();
@@ -480,7 +441,6 @@
                     @endif
                 </div>
 
-                <!-- Mapa -->
                 <div class="bg-slate-200 rounded-3xl overflow-hidden shadow-lg h-full min-h-[400px] border-4 border-white">
                     <iframe 
                         src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3589.2284352877!2d32.5713!3d-25.9692!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjXCsDU4JzA5LjEiUyAzMsKwMzQnMTYuNyJF!5e0!3m2!1spt-PT!2smz!4v1234567890"
@@ -513,20 +473,6 @@
                     <i class="fas fa-user-plus"></i>
                     <span>Criar Conta Grátis</span>
                 </a>
-                @if(!empty($settings['whatsapp_number']))
-                    <!-- Botão Flutuante WhatsApp (Sugestão 12) -->
-<a href="https://wa.me/258841178857?text=Olá,%20gostaria%20de%20mais%20informações%20sobre%20o%20Makombe%20Consultório." 
-   target="_blank" 
-   rel="noopener noreferrer"
-   class="fixed bottom-6 right-6 z-50 bg-[#25D366] hover:bg-[#20bd5a] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 group animate-pulse"
-   title="Fale connosco no WhatsApp">
-    <i class="fab fa-whatsapp text-3xl"></i>
-    <!-- Tooltip ao passar o rato -->
-    <span class="absolute right-full mr-3 bg-gray-800 text-white text-xs px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg pointer-events-none">
-        Fale connosco (84 117 88 57)
-    </span>
-</a>
-                @endif
             </div>
         </div>
     </section>
@@ -537,8 +483,6 @@
     <footer class="glass-footer text-white pt-16 pb-8">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 mb-12">
-                
-                <!-- Coluna 1: Sobre -->
                 <div>
                     <div class="flex items-center gap-3 mb-6">
                         <div class="w-12 h-12 bg-white rounded-xl flex items-center justify-center overflow-hidden">
@@ -563,24 +507,9 @@
                         @if(!empty($settings['instagram_url']))
                             <a href="{{ $settings['instagram_url'] }}" target="_blank" class="w-10 h-10 bg-white/10 hover:bg-white/20 rounded-lg flex items-center justify-center transition"><i class="fab fa-instagram"></i></a>
                         @endif
-                        @if(!empty($settings['whatsapp_number']))
-                            <!-- Botão Flutuante WhatsApp (Sugestão 12) -->
-<a href="https://wa.me/258841178857?text=Olá,%20gostaria%20de%20mais%20informações%20sobre%20o%20Makombe%20Consultório." 
-   target="_blank" 
-   rel="noopener noreferrer"
-   class="fixed bottom-6 right-6 z-50 bg-[#25D366] hover:bg-[#20bd5a] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 group animate-pulse"
-   title="Fale connosco no WhatsApp">
-    <i class="fab fa-whatsapp text-3xl"></i>
-    <!-- Tooltip ao passar o rato -->
-    <span class="absolute right-full mr-3 bg-gray-800 text-white text-xs px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg pointer-events-none">
-        Fale connosco (84 117 88 57)
-    </span>
-</a>
-                        @endif
                     </div>
                 </div>
 
-                <!-- Coluna 2: Links Rápidos -->
                 <div>
                     <h4 class="text-lg font-black mb-6 text-white">Links Rápidos</h4>
                     <ul class="space-y-3 text-sm">
@@ -592,7 +521,6 @@
                     </ul>
                 </div>
 
-                <!-- Coluna 3: Serviços -->
                 <div>
                     <h4 class="text-lg font-black mb-6 text-white">Serviços</h4>
                     <ul class="space-y-3 text-sm">
@@ -606,7 +534,6 @@
                     </ul>
                 </div>
 
-                <!-- Coluna 4: Contacto -->
                 <div>
                     <h4 class="text-lg font-black mb-6 text-white">Contacto</h4>
                     <ul class="space-y-4 text-sm">
@@ -632,7 +559,6 @@
                 </div>
             </div>
 
-            <!-- Rodapé Inferior -->
             <div class="pt-8 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4">
                 <p class="text-sm text-makombe-200">
                     © {{ date('Y') }} {{ $settings['site_name'] ?? 'Makombe Consultório Médico' }}. Todos os direitos reservados.
@@ -646,27 +572,10 @@
         </div>
     </footer>
 
-    <!-- Botão Flutuante WhatsApp -->
-    @if(!empty($settings['whatsapp_number']))
-        <!-- Botão Flutuante WhatsApp (Sugestão 12) -->
-<a href="https://wa.me/258841178857?text=Olá,%20gostaria%20de%20mais%20informações%20sobre%20o%20Makombe%20Consultório." 
-   target="_blank" 
-   rel="noopener noreferrer"
-   class="fixed bottom-6 right-6 z-50 bg-[#25D366] hover:bg-[#20bd5a] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 group animate-pulse"
-   title="Fale connosco no WhatsApp">
-    <i class="fab fa-whatsapp text-3xl"></i>
-    <!-- Tooltip ao passar o rato -->
-    <span class="absolute right-full mr-3 bg-gray-800 text-white text-xs px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap shadow-lg pointer-events-none">
-        Fale connosco (84 117 88 57)
-    </span>
-</a>
-    @endif
-
     <!-- ============================================ -->
     <!-- SCRIPTS -->
     <!-- ============================================ -->
     <script>
-        // Navbar scroll effect
         const navbar = document.getElementById('navbar');
         window.addEventListener('scroll', () => {
             if (window.scrollY > 50) {
@@ -676,7 +585,6 @@
             }
         });
 
-        // Mobile menu
         const mobileMenuBtn = document.getElementById('mobileMenuBtn');
         const mobileMenu = document.getElementById('mobileMenu');
         const closeMobileMenu = document.getElementById('closeMobileMenu');
@@ -700,7 +608,6 @@
         mobileOverlay.addEventListener('click', closeMenu);
         mobileLinks.forEach(link => link.addEventListener('click', closeMenu));
 
-        // Smooth scroll para links internos
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 e.preventDefault();
@@ -708,11 +615,18 @@
                 if (targetId === '#') return;
                 const targetElement = document.querySelector(targetId);
                 if (targetElement) {
-                    const offsetTop = targetElement.offsetTop - 80; // Compensar navbar fixa
+                    const offsetTop = targetElement.offsetTop - 80;
                     window.scrollTo({ top: offsetTop, behavior: 'smooth' });
                 }
             });
         });
     </script>
+    <!-- Botão Flutuante WhatsApp -->
+<a href="https://wa.me/258841178857?text=Olá,%20gostaria%20de%20mais%20informações%20sobre%20o%20Makombe%20Consultório." 
+   target="_blank" 
+   class="fixed bottom-6 right-6 z-50 bg-[#25D366] hover:bg-[#20bd5a] text-white w-14 h-14 rounded-full flex items-center justify-center shadow-2xl transition-all duration-300 hover:scale-110 animate-pulse"
+   title="Fale connosco: 84 117 88 57">
+    <i class="fab fa-whatsapp text-3xl"></i>
+</a>
 </body>
 </html>

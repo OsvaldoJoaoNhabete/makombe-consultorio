@@ -6,11 +6,11 @@
     <title>Termos e Condições • Makombe Consultório Médico</title>
     
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
-    body { font-family: 'Lato', sans-serif; }
+    body { font-family: 'Poppins', sans-serif; }
     
     .sidebar { 
         position: fixed; top: 0; left: 0; height: 100vh; width: 270px; 

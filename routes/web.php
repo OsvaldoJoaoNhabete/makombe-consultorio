@@ -24,6 +24,7 @@ use App\Http\Controllers\Admin\AdminDashboardController;
 use App\Http\Controllers\Admin\DoctorDashboardController;
 use App\Http\Controllers\Admin\PatientManageController;
 use App\Http\Controllers\Admin\ConsultationManageController;
+use App\Http\Controllers\Admin\ConsultationTypeController;
 use App\Http\Controllers\Admin\QuoteManageController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\NotificationController;
@@ -125,8 +126,6 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/consultas/{id}', [PatientPortalController::class, 'showConsultation'])->name('consultations.show');
             Route::post('/consultas/{id}/cancelar', [PatientPortalController::class, 'cancelConsultation'])->name('consultations.cancel');
             Route::post('/consultas/{id}/reenviar-whatsapp', [PatientPortalController::class, 'resendWhatsApp'])->name('consultations.resend-whatsapp');
-            
-            // Sugestão 3: Avaliação no fim da consulta
             Route::post('/consultas/{id}/avaliar', [PatientPortalController::class, 'rateConsultation'])->name('consultations.rate');
             
             Route::get('/cotacoes', [PatientPortalController::class, 'quotes'])->name('quotes');
@@ -153,7 +152,6 @@ Route::middleware(['auth'])->group(function () {
 
         // ----------------------------------------
         // Módulo: Pacientes
-        // Sugestão 9: No Controller, filtrar para Médicos/Enfermeiros verem apenas os seus pacientes
         // ----------------------------------------
         Route::prefix('pacientes')->name('patients.')->group(function () {
             Route::get('/', [PatientManageController::class, 'index'])->name('index');
@@ -161,7 +159,6 @@ Route::middleware(['auth'])->group(function () {
             Route::post('/', [PatientManageController::class, 'store'])->name('store');
             Route::get('/{id}', [PatientManageController::class, 'show'])->name('show');
             
-            // Sugestão 9: Apenas Admin/Gerente podem editar/desativar
             Route::middleware('role:Administrador|Gerente')->group(function () {
                 Route::get('/{id}/editar', [PatientManageController::class, 'edit'])->name('edit');
                 Route::put('/{id}', [PatientManageController::class, 'update'])->name('update');
@@ -170,8 +167,19 @@ Route::middleware(['auth'])->group(function () {
             });
         });
 
+                // ----------------------------------------
+        // Módulo: Relatórios Gerenciais
         // ----------------------------------------
-        // Módulo: Consultas
+        Route::middleware('role:Administrador|Gerente')
+            ->prefix('relatorios')
+            ->name('reports.')
+            ->group(function () {
+                Route::get('/', [ManagerialReportsController::class, 'index'])->name('index');
+                Route::get('/consultas/gerar', [ManagerialReportsController::class, 'generateConsultationReport'])->name('generate.consultations');
+            });
+
+        // ----------------------------------------
+        // Módulo: Consultas (COMPLETO)
         // ----------------------------------------
         Route::prefix('consultas')->name('consultations.')->group(function () {
             Route::get('/', [ConsultationManageController::class, 'index'])->name('index');
@@ -181,15 +189,41 @@ Route::middleware(['auth'])->group(function () {
             Route::get('/{id}/editar', [ConsultationManageController::class, 'edit'])->name('edit');
             Route::put('/{id}', [ConsultationManageController::class, 'update'])->name('update');
             
+            // Ações de consulta
             Route::post('/{id}/concluir', [ConsultationManageController::class, 'complete'])->name('complete');
             Route::post('/{id}/cancelar', [ConsultationManageController::class, 'cancel'])->name('cancel');
             Route::post('/{id}/faltou', [ConsultationManageController::class, 'markAsNoShow'])->name('markAsNoShow');
             
-            // Sugestão 8: Imprimir nota médica (Prescrição e Exames)
+            // Gestão de Pagamento
+            Route::post('/{id}/registrar-pagamento', [ConsultationManageController::class, 'registerPayment'])->name('register-payment');
+            Route::post('/{id}/confirmar-pagamento', [ConsultationManageController::class, 'confirmPayment'])->name('confirm-payment');
+            
+            // Gestão de Teleconsulta
+            Route::post('/{id}/autorizar-teleconsulta', [ConsultationManageController::class, 'authorizeTeleconsultation'])->name('authorize-teleconsultation');
+            Route::post('/{id}/iniciar-teleconsulta', [ConsultationManageController::class, 'startTeleconsultation'])->name('start-teleconsultation');
+            Route::post('/{id}/terminar-teleconsulta', [ConsultationManageController::class, 'endTeleconsultation'])->name('end-teleconsultation');
+            Route::post('/{id}/video/iniciar', [ConsultationManageController::class, 'startVideoCall'])->name('video.start');
+            
+            // Nota Médica para Impressão
             Route::get('/{id}/imprimir-nota', [ConsultationManageController::class, 'printMedicalNote'])->name('print.note');
             
             Route::delete('/{id}', [ConsultationManageController::class, 'destroy'])->name('destroy');
         });
+
+        // ----------------------------------------
+        // Módulo: Tipos de Consulta (Gestão de Preços)
+        // ----------------------------------------
+        Route::middleware('role:Administrador|Gerente')
+            ->prefix('tipos-consulta')
+            ->name('consultation-types.')
+            ->group(function () {
+                Route::get('/', [ConsultationTypeController::class, 'index'])->name('index');
+                Route::get('/criar', [ConsultationTypeController::class, 'create'])->name('create');
+                Route::post('/', [ConsultationTypeController::class, 'store'])->name('store');
+                Route::get('/{id}/editar', [ConsultationTypeController::class, 'edit'])->name('edit');
+                Route::put('/{id}', [ConsultationTypeController::class, 'update'])->name('update');
+                Route::delete('/{id}', [ConsultationTypeController::class, 'destroy'])->name('destroy');
+            });
 
         // ----------------------------------------
         // Módulo: Cotações
@@ -211,7 +245,6 @@ Route::middleware(['auth'])->group(function () {
 
         // ----------------------------------------
         // Módulo: Financeiro
-        // Sugestão 1: Apenas roles específicas veem o geral (Gerente, Financeiro, Contabilista, Administrador, Proprietária)
         // ----------------------------------------
         Route::middleware('role:Administrador|Gerente|Financeiro|Contabilista|Proprietária')
             ->prefix('financeiro')
@@ -315,7 +348,6 @@ Route::middleware(['auth'])->group(function () {
 
         // ----------------------------------------
         // Módulo: Painel do Médico/Enfermeiro (Individual)
-        // Sugestão 1: Dashboard individual, um profissional não vê coisas do outro
         // ----------------------------------------
         Route::middleware('role:Administrador|Gerente|Medico|Enfermeiro')
             ->prefix('medico')
@@ -327,7 +359,6 @@ Route::middleware(['auth'])->group(function () {
                 Route::post('/{id}/atender', [DoctorDashboardController::class, 'storeAttendance'])->name('storeAttendance');
                 Route::post('/{id}/concluir', [DoctorDashboardController::class, 'complete'])->name('complete');
                 Route::post('/{id}/cancelar', [DoctorDashboardController::class, 'cancel'])->name('cancel');
-                // Sugestão 11: Iniciar videochamada Jitsi sem login complexo
                 Route::post('/{id}/video/iniciar', [DoctorDashboardController::class, 'startVideoCall'])->name('video.start');
             });
 

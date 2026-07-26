@@ -51,6 +51,29 @@
                         </div>
 
                         <div>
+                            <label class="block text-sm font-semibold text-gray-700 mb-2">
+                                <i class="fas fa-tag text-purple-600 mr-1"></i> Tipo de Consulta <span class="text-red-500">*</span>
+                            </label>
+                            <select name="consultation_type_id" id="consultation_type_id" required 
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white"
+                                    onchange="updateConsultationPrice()">
+                                <option value="">Selecione o tipo...</option>
+                                @foreach($consultationTypes as $type)
+                                    <option value="{{ $type->id }}" 
+                                            data-price="{{ $type->base_price }}"
+                                            data-iva="{{ $type->iva_percentage }}"
+                                            data-code="{{ $type->code }}"
+                                            {{ old('consultation_type_id', $consultation->consultation_type_id ?? '') == $type->id ? 'selected' : '' }}>
+                                        {{ $type->code }} - {{ $type->name }} ({{ number_format($type->base_price, 2, ',', '.') }} MT)
+                                    </option>
+                                @endforeach
+                            </select>
+                            <p class="text-xs text-gray-500 mt-1">
+                                <i class="fas fa-info-circle"></i> O valor será preenchido automaticamente
+                            </p>
+                        </div>
+
+                        <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Especialidade <span class="text-red-500">*</span></label>
                             <select name="specialty_id" id="specialty_id" required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white" onchange="filterDoctorsBySpecialty()">
                                 <option value="">Selecione a área...</option>
@@ -62,7 +85,7 @@
                             </select>
                         </div>
 
-                        <div>
+                        <div class="md:col-span-2">
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Médico <span class="text-red-500">*</span></label>
                             <select name="doctor_id" id="doctor_id" required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white">
                                 <option value="">Selecione primeiro a especialidade...</option>
@@ -103,7 +126,7 @@
                         <div>
                             <label class="block text-sm font-semibold text-gray-700 mb-2">Modalidade <span class="text-red-500">*</span></label>
                             <select name="type" id="consultation_type" required class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white" onchange="toggleConsultationTypeFields()">
-                                <option value="presencial" {{ old('type', $consultation->type ?? '') === 'presencial' ? 'selected' : '' }}>🏥 Presencial (No Consultório)</option>
+                                <option value="presencial" {{ old('type', $consultation->type ?? '') === 'presencial' ? 'selected' : '' }}> Presencial (No Consultório)</option>
                                 <option value="teleconsulta" {{ old('type', $consultation->type ?? '') === 'teleconsulta' ? 'selected' : '' }}>💻 Teleconsulta (Online)</option>
                                 <option value="domicilio" {{ old('type', $consultation->type ?? '') === 'domicilio' ? 'selected' : '' }}>🏠 Domicílio (Em Casa)</option>
                             </select>
@@ -139,7 +162,6 @@
                     <p class="text-sm text-gray-500 mb-4">Selecione como o paciente irá pagar. Preencha os detalhes para finalizar o agendamento.</p>
                     
                     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
-                        <!-- Bloco 1: Numerário -->
                         <label class="cursor-pointer">
                             <input type="radio" name="payment_method" value="numerario" class="peer sr-only" onchange="togglePaymentFields('numerario')" {{ old('payment_method', $consultation->payment_method ?? '') === 'numerario' ? 'checked' : '' }}>
                             <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-purple-600 peer-checked:bg-purple-50 hover:bg-gray-50 transition h-full flex flex-col items-center text-center">
@@ -149,7 +171,6 @@
                             </div>
                         </label>
 
-                        <!-- Bloco 2: Mobile Money -->
                         <label class="cursor-pointer">
                             <input type="radio" name="payment_method" value="mobile_money" class="peer sr-only" onchange="togglePaymentFields('mobile_money')" {{ old('payment_method', $consultation->payment_method ?? '') === 'mobile_money' ? 'checked' : '' }}>
                             <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-purple-600 peer-checked:bg-purple-50 hover:bg-gray-50 transition h-full flex flex-col items-center text-center">
@@ -159,7 +180,6 @@
                             </div>
                         </label>
 
-                        <!-- Bloco 3: POS / TPA -->
                         <label class="cursor-pointer">
                             <input type="radio" name="payment_method" value="pos_tpa" class="peer sr-only" onchange="togglePaymentFields('pos_tpa')" {{ old('payment_method', $consultation->payment_method ?? '') === 'pos_tpa' ? 'checked' : '' }}>
                             <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-purple-600 peer-checked:bg-purple-50 hover:bg-gray-50 transition h-full flex flex-col items-center text-center">
@@ -169,7 +189,6 @@
                             </div>
                         </label>
 
-                        <!-- Bloco 4: Transferência / Instantâneo -->
                         <label class="cursor-pointer">
                             <input type="radio" name="payment_method" value="transferencia" class="peer sr-only" onchange="togglePaymentFields('transferencia')" {{ old('payment_method', $consultation->payment_method ?? '') === 'transferencia' ? 'checked' : '' }}>
                             <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-purple-600 peer-checked:bg-purple-50 hover:bg-gray-50 transition h-full flex flex-col items-center text-center">
@@ -179,7 +198,6 @@
                             </div>
                         </label>
 
-                        <!-- Bloco 5: Seguros -->
                         <label class="cursor-pointer md:col-span-2 lg:col-span-2">
                             <input type="radio" name="payment_method" value="seguro" class="peer sr-only" onchange="togglePaymentFields('seguro')" {{ old('payment_method', $consultation->payment_method ?? '') === 'seguro' ? 'checked' : '' }}>
                             <div class="p-4 border-2 border-gray-200 rounded-xl peer-checked:border-purple-600 peer-checked:bg-purple-50 hover:bg-gray-50 transition h-full flex flex-col items-center text-center">
@@ -199,9 +217,12 @@
                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <!-- Campo de Valor (Sempre visível) -->
                             <div>
-                                <label class="block text-sm font-semibold text-gray-700 mb-2">Valor da Consulta (MT)</label>
-                                <input type="number" name="total_amount" step="0.01" min="0" value="{{ old('total_amount', $consultation->total_amount ?? '') }}"
+                                <label class="block text-sm font-semibold text-gray-700 mb-2">Valor da Consulta (MT) <span class="text-red-500">*</span></label>
+                                <input type="number" name="total_amount" id="total_amount" step="0.01" min="0.01" required value="{{ old('total_amount', $consultation->total_amount ?? '') }}"
                                        class="w-full px-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500" placeholder="0.00">
+                                <p class="text-xs text-red-600 mt-1 hidden" id="priceWarning">
+                                    <i class="fas fa-exclamation-circle"></i> O valor deve ser superior a 0 MT
+                                </p>
                             </div>
 
                             <!-- Dinheiro -->
@@ -285,7 +306,7 @@
                 <!-- BOTÕES DE AÇÃO -->
                 <div class="flex flex-col sm:flex-row gap-3 pt-6 border-t border-gray-200">
                     <button type="submit" class="flex-1 py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition flex items-center justify-center gap-2 shadow-md transform hover:scale-[1.02]">
-                        <i class="fas fa-calendar-check"></i> Confirmar e Agendar Consulta
+                        <i class="fas fa-calendar-check"></i> {{ isset($consultation) ? 'Atualizar' : 'Agendar' }} Consulta
                     </button>
                     <a href="{{ route('consultations.index') }}" class="flex-1 py-3 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-xl transition flex items-center justify-center gap-2">
                         <i class="fas fa-times"></i> Cancelar
@@ -296,7 +317,19 @@
     </div>
 
     <script>
-        // 1. Filtrar médicos por especialidade
+        // 1. Atualizar preço automaticamente baseado no tipo de consulta
+        function updateConsultationPrice() {
+            const select = document.getElementById('consultation_type_id');
+            const selectedOption = select.options[select.selectedIndex];
+            const priceInput = document.getElementById('total_amount');
+            
+            if (selectedOption && selectedOption.dataset.price) {
+                priceInput.value = selectedOption.dataset.price;
+                document.getElementById('priceWarning').classList.add('hidden');
+            }
+        }
+
+        // 2. Filtrar médicos por especialidade
         function filterDoctorsBySpecialty() {
             const specialtyId = document.getElementById('specialty_id').value;
             const doctorSelect = document.getElementById('doctor_id');
@@ -317,7 +350,7 @@
             }
         }
 
-        // 2. Mostrar campos de Teleconsulta ou Domicílio
+        // 3. Mostrar campos de Teleconsulta ou Domicílio
         function toggleConsultationTypeFields() {
             const type = document.getElementById('consultation_type').value;
             const teleInfo = document.getElementById('teleconsultationInfo');
@@ -336,18 +369,15 @@
             }
         }
 
-        // 3. Mostrar campos inteligentes de Pagamento
+        // 4. Mostrar campos inteligentes de Pagamento
         function togglePaymentFields(method) {
-            // Esconder todos os campos de pagamento
             document.getElementById('payment_details_container').classList.remove('hidden');
             document.querySelectorAll('.payment-field').forEach(el => el.classList.add('hidden'));
             
-            // Remover 'required' de todos os campos de referência
             document.querySelectorAll('.payment-field input, .payment-field select').forEach(el => {
                 el.removeAttribute('required');
             });
 
-            // Mostrar os campos específicos e torná-los required se necessário
             if (method === 'numerario') {
                 document.getElementById('field_numerario').classList.remove('hidden');
             } else if (method === 'mobile_money') {
@@ -367,15 +397,35 @@
             }
         }
 
+        // 5. Validação antes de submeter
+        document.getElementById('consultationForm').addEventListener('submit', function(e) {
+            const priceInput = document.getElementById('total_amount');
+            const priceWarning = document.getElementById('priceWarning');
+            
+            if (!priceInput.value || parseFloat(priceInput.value) <= 0) {
+                e.preventDefault();
+                priceWarning.classList.remove('hidden');
+                priceInput.focus();
+                priceInput.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                return false;
+            }
+            priceWarning.classList.add('hidden');
+        });
+
         // Inicializar ao carregar a página
         document.addEventListener('DOMContentLoaded', function() {
             filterDoctorsBySpecialty();
             toggleConsultationTypeFields();
             
-            // Inicializar campos de pagamento se já houver um método selecionado (edição)
             const selectedPayment = document.querySelector('input[name="payment_method"]:checked');
             if (selectedPayment) {
                 togglePaymentFields(selectedPayment.value);
+            }
+            
+            // Carregar preço inicial se houver tipo selecionado
+            const selectedType = document.getElementById('consultation_type_id');
+            if (selectedType && selectedType.value) {
+                updateConsultationPrice();
             }
         });
     </script>

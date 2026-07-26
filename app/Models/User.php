@@ -22,6 +22,7 @@ class User extends Authenticatable
         'specialty_id',
         'photo',
         'must_change_password',
+        
     ];
 
     protected $hidden = [

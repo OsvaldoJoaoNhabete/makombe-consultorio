@@ -1,14 +1,15 @@
-<x-layouts.admin title="Agenda de Consultas">
+<x-layouts.admin title="Gestão de Consultas">
 
     <div class="mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-            <h1 class="text-3xl font-bold text-gray-900 mb-2">Agenda de Consultas</h1>
-            <p class="text-gray-600">Gestão e acompanhamento das consultas médicas</p>
+            <h1 class="text-3xl font-bold text-gray-900 mb-2">Consultas</h1>
+            <p class="text-gray-600">Gestão e acompanhamento de todas as consultas</p>
         </div>
-        <a href="{{ route('consultations.create') }}" 
-           class="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-lg transition">
-            <i class="fas fa-plus"></i> Nova Consulta
-        </a>
+        @canany(['Administrador', 'Gerente', 'Atendente'])
+            <a href="{{ route('consultations.create') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl shadow-lg transition">
+                <i class="fas fa-plus"></i> Nova Consulta
+            </a>
+        @endcanany
     </div>
 
     @if (session('success'))
@@ -16,164 +17,140 @@
             <p class="text-sm text-green-700 font-medium"><i class="fas fa-check-circle mr-2"></i>{{ session('success') }}</p>
         </div>
     @endif
-    @if (session('error'))
-        <div class="mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg shadow-sm">
-            <p class="text-sm text-red-700 font-medium"><i class="fas fa-exclamation-circle mr-2"></i>{{ session('error') }}</p>
-        </div>
-    @endif
-
-    <!-- Estatísticas -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-        <div class="bg-white p-5 rounded-xl shadow-sm border hover:shadow-md transition">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center"><i class="fas fa-calendar-day text-blue-600 text-xl"></i></div>
-                <div><p class="text-xs text-gray-500 uppercase font-semibold">Hoje</p><p class="text-2xl font-bold text-gray-900">{{ $stats['hoje'] }}</p></div>
-            </div>
-        </div>
-        <div class="bg-white p-5 rounded-xl shadow-sm border hover:shadow-md transition">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 bg-amber-100 rounded-lg flex items-center justify-center"><i class="fas fa-clock text-amber-600 text-xl"></i></div>
-                <div><p class="text-xs text-amber-600 uppercase font-semibold">Agendadas</p><p class="text-2xl font-bold text-amber-700">{{ $stats['agendadas'] }}</p></div>
-            </div>
-        </div>
-        <div class="bg-white p-5 rounded-xl shadow-sm border hover:shadow-md transition">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center"><i class="fas fa-check-double text-green-600 text-xl"></i></div>
-                <div><p class="text-xs text-green-600 uppercase font-semibold">Concluídas</p><p class="text-2xl font-bold text-green-700">{{ $stats['concluidas'] }}</p></div>
-            </div>
-        </div>
-        <div class="bg-white p-5 rounded-xl shadow-sm border hover:shadow-md transition">
-            <div class="flex items-center gap-3">
-                <div class="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center"><i class="fas fa-times-circle text-red-600 text-xl"></i></div>
-                <div><p class="text-xs text-red-600 uppercase font-semibold">Canceladas</p><p class="text-2xl font-bold text-red-700">{{ $stats['canceladas'] }}</p></div>
-            </div>
-        </div>
-    </div>
 
     <!-- Filtros -->
-    <div class="bg-white rounded-xl shadow-sm border p-4 mb-6">
-        <form method="GET" action="{{ route('consultations.index') }}" class="grid grid-cols-1 md:grid-cols-5 gap-3">
-            <div class="relative">
-                <input type="date" name="date" value="{{ $date ?? today()->format('Y-m-d') }}" 
-                       class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-4 mb-6">
+        <form method="GET" action="{{ route('consultations.index') }}" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Data</label>
+                <input type="date" name="date" value="{{ request('date', today()->format('Y-m-d')) }}" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none">
             </div>
-            <select name="doctor_id" class="px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white">
-                <option value="all">Todos os Médicos</option>
-                @foreach($doctors as $doc)
-                    <option value="{{ $doc->id }}" {{ $doctorId == $doc->id ? 'selected' : '' }}>{{ $doc->name }}</option>
-                @endforeach
-            </select>
-            <select name="status" class="px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white">
-                <option value="all">Todos os Status</option>
-                <option value="agendada" {{ $status === 'agendada' ? 'selected' : '' }}>Agendada</option>
-                <option value="confirmada" {{ $status === 'confirmada' ? 'selected' : '' }}>Confirmada</option>
-                <option value="em_andamento" {{ $status === 'em_andamento' ? 'selected' : '' }}>Em Andamento</option>
-                <option value="concluida" {{ $status === 'concluida' ? 'selected' : '' }}>Concluída</option>
-                <option value="cancelada" {{ $status === 'cancelada' ? 'selected' : '' }}>Cancelada</option>
-                <option value="faltou" {{ $status === 'faltou' ? 'selected' : '' }}>Faltou</option>
-            </select>
-            <select name="type" class="px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 bg-white">
-                <option value="all">Todas as Modalidades</option>
-                <option value="presencial" {{ $type === 'presencial' ? 'selected' : '' }}>Presencial</option>
-                <option value="teleconsulta" {{ $type === 'teleconsulta' ? 'selected' : '' }}>Teleconsulta</option>
-                <option value="domicilio" {{ $type === 'domicilio' ? 'selected' : '' }}>Domicílio</option>
-            </select>
-            <div class="flex gap-2">
-                <button type="submit" class="flex-1 px-4 py-2.5 bg-purple-600 text-white rounded-lg hover:bg-purple-700 font-medium"><i class="fas fa-filter mr-1"></i> Filtrar</button>
-                <a href="{{ route('consultations.index') }}" class="flex-1 px-4 py-2.5 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 font-medium text-center"><i class="fas fa-redo mr-1"></i></a>
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Estado</label>
+                <select name="status" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none bg-white">
+                    <option value="all" {{ request('status') === 'all' ? 'selected' : '' }}>Todos</option>
+                    <option value="agendada" {{ request('status') === 'agendada' ? 'selected' : '' }}>Agendada</option>
+                    <option value="confirmada" {{ request('status') === 'confirmada' ? 'selected' : '' }}>Confirmada</option>
+                    <option value="concluida" {{ request('status') === 'concluida' ? 'selected' : '' }}>Concluída</option>
+                    <option value="cancelada" {{ request('status') === 'cancelada' ? 'selected' : '' }}>Cancelada</option>
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-gray-500 uppercase mb-1">Tipo</label>
+                <select name="type" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 outline-none bg-white">
+                    <option value="all" {{ request('type') === 'all' ? 'selected' : '' }}>Todos</option>
+                    <option value="presencial" {{ request('type') === 'presencial' ? 'selected' : '' }}>Presencial</option>
+                    <option value="teleconsulta" {{ request('type') === 'teleconsulta' ? 'selected' : '' }}>Teleconsulta</option>
+                    <option value="domicilio" {{ request('type') === 'domicilio' ? 'selected' : '' }}>Domicílio</option>
+                </select>
+            </div>
+            <div class="flex items-end">
+                <button type="submit" class="w-full px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-lg transition">
+                    <i class="fas fa-filter"></i> Filtrar
+                </button>
             </div>
         </form>
     </div>
 
-    <!-- Tabela -->
-    <div class="bg-white rounded-xl shadow-sm border overflow-hidden">
-        @if($consultations->count() > 0)
-            <div class="overflow-x-auto">
-                <table class="w-full">
-                    <thead class="bg-gray-50 border-b">
-                        <tr>
-                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Data/Hora</th>
-                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Paciente</th>
-                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Médico</th>
-                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Tipo</th>
-                            <th class="px-6 py-3 text-left text-xs font-semibold text-gray-500 uppercase">Status</th>
-                            <th class="px-6 py-3 text-right text-xs font-semibold text-gray-500 uppercase">Ações</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @foreach($consultations as $c)
-                            <tr class="hover:bg-gray-50 transition">
-                                <td class="px-6 py-4">
-                                    <p class="text-sm font-semibold text-gray-900">{{ \Carbon\Carbon::parse($c->scheduled_at)->format('d/m/Y') }}</p>
-                                    <p class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($c->scheduled_at)->format('H:i') }}</p>
-                                </td>
-                                <td class="px-6 py-4">
-                                    <p class="text-sm font-medium text-gray-900">{{ $c->patient->full_name }}</p>
-                                    <p class="text-xs text-gray-500">NID: {{ $c->patient->nid }}</p>
-                                </td>
-                                <td class="px-6 py-4">
-                                    <p class="text-sm text-gray-900">Dr(a). {{ $c->doctor->name }}</p>
-                                </td>
-                                <td class="px-6 py-4">
-                                    @if($c->type === 'teleconsulta')
-                                        <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800">
-                                            <i class="fas fa-video"></i> Teleconsulta
-                                        </span>
-                                    @elseif($c->type === 'domicilio')
-                                        <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-orange-100 text-orange-800">
-                                            <i class="fas fa-home"></i> Domicílio
-                                        </span>
-                                    @else
-                                        <span class="inline-flex items-center gap-1 px-2 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-800">
-                                            <i class="fas fa-hospital"></i> Presencial
-                                        </span>
+    <!-- Tabela de Consultas -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left">
+                <thead class="bg-gray-50 border-b border-gray-100">
+                    <tr>
+                        <th class="px-6 py-4 font-semibold text-gray-600">Paciente</th>
+                        <th class="px-6 py-4 font-semibold text-gray-600">Médico / Especialidade</th>
+                        <th class="px-6 py-4 font-semibold text-gray-600">Data / Hora</th>
+                        <th class="px-6 py-4 font-semibold text-gray-600">Tipo</th>
+                        <th class="px-6 py-4 font-semibold text-gray-600">Pagamento</th>
+                        <th class="px-6 py-4 font-semibold text-gray-600">Estado</th>
+                        <th class="px-6 py-4 font-semibold text-gray-600 text-right">Ações</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100">
+                    @forelse($consultations as $c)
+                        <tr class="hover:bg-gray-50 transition {{ $c->is_urgent ? 'bg-red-50' : '' }}">
+                            <td class="px-6 py-4">
+                                <div class="flex items-center gap-3">
+                                    @if($c->is_urgent)
+                                        <i class="fas fa-ambulance text-red-500 animate-pulse" title="Urgente"></i>
                                     @endif
-                                </td>
-                                <td class="px-6 py-4">
-                                    @php $badge = $c->status_badge; @endphp
-                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-full {{ $badge['color'] }}">
-                                        <i class="fas {{ $badge['icon'] }}"></i> {{ ucfirst(str_replace('_', ' ', $c->status)) }}
-                                    </span>
-                                </td>
-                                <td class="px-6 py-4 text-right">
-                                    <div class="flex items-center justify-end gap-2">
-                                        <a href="{{ route('consultations.show', $c->id) }}" class="px-3 py-1.5 bg-gray-100 text-gray-700 hover:bg-gray-200 rounded-lg text-xs" title="Ver Detalhes"><i class="fas fa-eye"></i></a>
-                                        
-                                        @if(!in_array($c->status, ['concluida', 'cancelada', 'faltou']))
-                                            <a href="{{ route('consultations.edit', $c->id) }}" class="px-3 py-1.5 bg-purple-50 text-purple-600 hover:bg-purple-100 rounded-lg text-xs" title="Editar"><i class="fas fa-edit"></i></a>
-                                            
-                                            @if($c->status !== 'em_andamento')
-                                                <form method="POST" action="{{ route('consultations.complete', $c->id) }}" class="inline">
-                                                    @csrf
-                                                    <button type="submit" onclick="return confirm('Marcar esta consulta como concluída?');" class="px-3 py-1.5 bg-green-50 text-green-600 hover:bg-green-100 rounded-lg text-xs" title="Concluir"><i class="fas fa-check"></i></button>
-                                                </form>
-                                            @endif
-                                            
-                                            <form method="POST" action="{{ route('consultations.cancel', $c->id) }}" class="inline">
-                                                @csrf
-                                                <button type="submit" onclick="return confirm('Tem certeza que deseja cancelar esta consulta?');" class="px-3 py-1.5 bg-red-50 text-red-600 hover:bg-red-100 rounded-lg text-xs" title="Cancelar"><i class="fas fa-times"></i></button>
-                                            </form>
-                                        @endif
+                                    <div>
+                                        <p class="font-medium text-gray-900">{{ $c->patient->full_name ?? 'N/A' }}</p>
+                                        <p class="text-xs text-gray-500">NID: {{ $c->patient->nid ?? 'N/A' }}</p>
                                     </div>
-                                </td>
-                            </tr>
-                        @endforeach
-                    </tbody>
-                </table>
-            </div>
-            @if($consultations->hasPages())
-                <div class="px-6 py-4 border-t bg-gray-50">{{ $consultations->links() }}</div>
-            @endif
-        @else
-            <div class="p-12 text-center">
-                <i class="fas fa-calendar-times text-6xl text-gray-300 mb-4"></i>
-                <h4 class="text-lg font-semibold text-gray-700 mb-2">Nenhuma consulta encontrada</h4>
-                <p class="text-gray-500 mb-4">Tente ajustar os filtros ou agende uma nova consulta.</p>
-                <a href="{{ route('consultations.create') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white font-bold rounded-xl transition">
-                    <i class="fas fa-plus"></i> Agendar Consulta
-                </a>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4">
+                                <p class="text-sm font-medium text-gray-900">Dr(a). {{ $c->doctor->name ?? 'N/A' }}</p>
+                                <p class="text-xs text-gray-500">{{ $c->doctor->specialty->name ?? 'Clínica Geral' }}</p>
+                            </td>
+                            <td class="px-6 py-4">
+                                <p class="text-sm font-medium text-gray-900">{{ \Carbon\Carbon::parse($c->scheduled_at)->format('d/m/Y') }}</p>
+                                <p class="text-xs text-gray-500">{{ \Carbon\Carbon::parse($c->scheduled_at)->format('H:i') }}</p>
+                            </td>
+                            <td class="px-6 py-4">
+                                @if($c->type === 'presencial')
+                                    <span class="text-xs px-2 py-1 bg-blue-100 text-blue-800 rounded-full"><i class="fas fa-hospital"></i> Presencial</span>
+                                @elseif($c->type === 'teleconsulta')
+                                    <span class="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full"><i class="fas fa-video"></i> Teleconsulta</span>
+                                @else
+                                    <span class="text-xs px-2 py-1 bg-amber-100 text-amber-800 rounded-full"><i class="fas fa-home"></i> Domicílio</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4">
+                                @if($c->payment_confirmed)
+                                    <span class="text-xs px-2 py-1 bg-green-100 text-green-800 rounded-full"><i class="fas fa-check"></i> Confirmado</span>
+                                @else
+                                    <span class="text-xs px-2 py-1 bg-amber-100 text-amber-800 rounded-full"><i class="fas fa-clock"></i> Pendente</span>
+                                @endif
+                            </td>
+                            <td class="px-6 py-4">
+                                @php
+                                    $statusColors = [
+                                        'agendada' => 'bg-blue-100 text-blue-800',
+                                        'confirmada' => 'bg-green-100 text-green-800',
+                                        'em_andamento' => 'bg-purple-100 text-purple-800',
+                                        'concluida' => 'bg-gray-100 text-gray-800',
+                                        'cancelada' => 'bg-red-100 text-red-800',
+                                        'faltou' => 'bg-gray-200 text-gray-600',
+                                    ];
+                                    $color = $statusColors[$c->status] ?? 'bg-gray-100 text-gray-800';
+                                @endphp
+                                <span class="text-xs px-2 py-1 {{ $color }} rounded-full font-semibold">
+                                    {{ ucfirst(str_replace('_', ' ', $c->status)) }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 text-right">
+                                <div class="flex items-center justify-end gap-2">
+                                    <a href="{{ route('consultations.show', $c->id) }}" class="p-2 text-gray-500 hover:text-purple-600 rounded-lg hover:bg-purple-50 transition" title="Ver Detalhes">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    @canany(['Administrador', 'Gerente'])
+                                        <a href="{{ route('consultations.edit', $c->id) }}" class="p-2 text-gray-500 hover:text-blue-600 rounded-lg hover:bg-blue-50 transition" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    @endcanany
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-6 py-12 text-center text-gray-500">
+                                <i class="fas fa-calendar-times text-4xl mb-3 text-gray-300"></i>
+                                <p class="text-lg font-medium">Nenhuma consulta encontrada</p>
+                                <p class="text-sm text-gray-400">Tente ajustar os filtros ou crie uma nova consulta</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if($consultations->hasPages())
+            <div class="p-4 border-t border-gray-100 flex justify-center">
+                {{ $consultations->links() }}
             </div>
         @endif
     </div>
-
 </x-layouts.admin>

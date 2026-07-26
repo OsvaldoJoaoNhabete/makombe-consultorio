@@ -6,225 +6,215 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Models\Specialty;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Permission\Models\Role;
 
 class UserManageController extends Controller
 {
-    /**
-     * Display a listing of the resource.
+       /**
+     * Lista de utilizadores
      */
     public function index(Request $request)
     {
-        $roles = Role::all();
-        $search = $request->input('search', '');
-        $role = $request->input('role', 'all');
-        $status = $request->input('status', 'all');
+        $search = $request->input('search');
+        $role = $request->input('role');
+        $status = $request->input('status');
 
-        $query = User::query()->with(['roles', 'specialty']);
+        $query = User::query();
 
-        if (!empty($search)) {
-            $query->where(function($q) use ($search) {
+        if ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('name', 'like', "%{$search}%")
                   ->orWhere('email', 'like', "%{$search}%")
                   ->orWhere('phone', 'like', "%{$search}%");
             });
         }
 
-        if ($role !== 'all') {
+        if ($role && $role !== 'all') {
             $query->role($role);
         }
 
-        if ($status === 'active') {
-            $query->where('is_active', true);
-        } elseif ($status === 'inactive') {
-            $query->where('is_active', false);
+        if ($status !== null && $status !== 'all') {
+            $query->where('is_active', $status === 'active' ? 1 : 0);
         }
 
-        $users = $query->latest()->paginate(15);
+        $users = $query->with('roles')->orderBy('name')->paginate(15)->withQueryString();
+        $roles = \Spatie\Permission\Models\Role::all();
 
+        // Estatísticas completas para a view (incluindo 'medicos' e outros)
         $stats = [
-            'total'           => User::count(),
-            'ativos'          => User::where('is_active', true)->count(),
-            'inativos'        => User::where('is_active', false)->count(),
-            'medicos'         => User::role('Medico')->count(),
+            'total' => User::count(),
+            'ativos' => User::where('is_active', true)->count(),
+            'inativos' => User::where('is_active', false)->count(),
+            'medicos' => User::role('Medico')->count(),
+            'enfermeiros' => User::role('Enfermeiro')->count(),
+            'atendentes' => User::role('Atendente')->count(),
+            'gerentes' => User::role('Gerente')->count(),
         ];
 
-        return view('admin.users.index', compact('users', 'stats', 'roles', 'search', 'role', 'status'));
+        return view('admin.users.index', compact('users', 'roles', 'search', 'role', 'status', 'stats'));
     }
 
     /**
-     * Show the form for creating a new resource.
+     * Formulário de criação
      */
     public function create()
     {
         $roles = Role::all();
-        $specialties = Specialty::all();
+        $specialties = Specialty::where('is_active', true)->orderBy('name')->get();
         return view('admin.users.create', compact('roles', 'specialties'));
     }
 
-       public function store(Request $request)
+    /**
+     * Criar novo utilizador
+     */
+    public function store(Request $request)
     {
-        $availableRoles = \Spatie\Permission\Models\Role::pluck('name')->toArray();
-
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'min:3'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email'],
-            'phone' => ['nullable', 'string', 'max:20'],
-            'password' => ['required', 'string', 'min:8', 'max:255', 'confirmed'],
-            'role' => ['required', 'string', 'in:' . implode(',', $availableRoles)],
-            'specialty_id' => ['nullable', 'exists:specialties,id'],
-            'is_active' => ['nullable', 'boolean'],
-            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
-            'availabilities' => ['nullable', 'array'],
-            'availabilities.*.day_of_week' => ['required_with:availabilities', 'in:monday,tuesday,wednesday,thursday,friday,saturday,sunday'],
-            'availabilities.*.start_time' => ['required_with:availabilities', 'date_format:H:i'],
-            'availabilities.*.end_time' => ['required_with:availabilities', 'date_format:H:i', 'after:availabilities.*.start_time'],
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email',
+            'phone' => 'required|string|max:20',
+            'password' => 'required|string|min:8|confirmed',
+            'type' => 'required|in:staff,patient',
+            'primary_role' => 'required|string|exists:roles,name',
+            'specialty_id' => 'nullable|exists:specialties,id',
+            'availability' => 'nullable|string|max:500',
+            'temporary_roles' => 'nullable|array',
+            'is_active' => 'nullable|boolean',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        // Gestão do upload da foto
-        $photoPath = null;
-        if ($request->hasFile('photo')) {
-            $file = $request->file('photo');
-            $fileName = time() . '_' . str_replace(' ', '_', $validated['name']) . '.' . $file->getClientOriginalExtension();
-            $photoPath = $file->storeAs('users/photos', $fileName, 'public');
-        }
-
-        // Criar o utilizador
-        $user = \App\Models\User::create([
-            'name' => trim($validated['name']),
-            'email' => strtolower(trim($validated['email'])),
-            'phone' => $validated['phone'] ?? null,
-            'password' => bcrypt($validated['password']),
+        $user = User::create([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'password' => Hash::make($validated['password']),
+            'type' => $validated['type'],
             'specialty_id' => $validated['specialty_id'] ?? null,
-            'is_active' => $request->has('is_active'),
-            'photo' => $photoPath,
-            'must_change_password' => true,
+            'availability' => $validated['availability'] ?? null,
+            'temporary_roles' => $validated['temporary_roles'] ?? [],
+            'is_active' => $validated['is_active'] ?? true,
         ]);
 
-        // Atribuir a Role
-        $user->assignRole($validated['role']);
+        $user->assignRole($validated['primary_role']);
 
-        // Guardar disponibilidades
-        if (isset($validated['availabilities']) && is_array($validated['availabilities'])) {
-            foreach ($validated['availabilities'] as $availability) {
-                if (!empty($availability['day_of_week']) && !empty($availability['start_time']) && !empty($availability['end_time'])) {
-                    \App\Models\ProfessionalAvailability::create([
-                        'user_id' => $user->id,
-                        'day_of_week' => $availability['day_of_week'],
-                        'start_time' => $availability['start_time'],
-                        'end_time' => $availability['end_time'],
-                        'is_active' => true,
-                    ]);
-                }
-            }
+        // Upload de foto
+        if ($request->hasFile('photo')) {
+            $path = $request->file('photo')->store('users/photos', 'public');
+            $user->update(['photo' => $path]);
         }
 
-        return redirect()->route('users.index')
-            ->with('success', 'Utilizador "' . $user->name . '" criado com sucesso!');
+        return redirect()->route('users.index')->with('success', '✅ Utilizador criado com sucesso!');
     }
 
     /**
-     * Display the specified resource.
+     * Detalhes do utilizador
      */
-    public function show(string $id)
+    public function show($id)
     {
         $user = User::with(['roles', 'specialty'])->findOrFail($id);
         return view('admin.users.show', compact('user'));
     }
 
     /**
-     * Show the form for editing the specified resource.
+     * Formulário de edição
      */
-    public function edit(string $id)
+    public function edit($id)
     {
         $user = User::with(['roles', 'specialty'])->findOrFail($id);
         $roles = Role::all();
-        $specialties = Specialty::all();
-        
+        $specialties = Specialty::where('is_active', true)->orderBy('name')->get();
         return view('admin.users.edit', compact('user', 'roles', 'specialties'));
     }
 
     /**
-     * Update the specified resource in storage.
+     * Atualizar utilizador
      */
-    public function update(Request $request, string $id)
+    public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
-        $availableRoles = Role::pluck('name')->toArray();
 
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'min:3'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users,email,' . $user->id],
-            'phone' => ['nullable', 'string', 'max:20'],
-            'password' => ['nullable', 'string', 'min:8', 'max:255', 'confirmed'],
-            'role' => ['required', 'string', 'in:' . implode(',', $availableRoles)],
-            'specialty_id' => ['nullable', 'exists:specialties,id'],
-            'is_active' => ['nullable', 'boolean'],
-            'photo' => ['nullable', 'image', 'mimes:jpeg,png,jpg,gif,webp', 'max:2048'],
-        ], [
-            'name.required' => 'O nome completo é obrigatório.',
-            'email.required' => 'O e-mail é obrigatório.',
-            'email.unique' => 'Este e-mail já está em uso.',
-            'phone.max' => 'O telefone não pode exceder 20 caracteres.',
-            'password.min' => 'A palavra-passe deve ter pelo menos 8 caracteres.',
-            'password.confirmed' => 'As palavras-passe não coincidem.',
-            'role.required' => 'Deve selecionar uma função.',
+            'name' => 'required|string|max:255',
+            'email' => 'required|email|unique:users,email,' . $id,
+            'phone' => 'required|string|max:20',
+            'password' => 'nullable|string|min:8|confirmed',
+            'type' => 'required|in:staff,patient',
+            'primary_role' => 'required|string|exists:roles,name',
+            'specialty_id' => 'nullable|exists:specialties,id',
+            'availability' => 'nullable|string|max:500',
+            'temporary_roles' => 'nullable|array',
+            'is_active' => 'nullable|boolean',
+            'photo' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
         ]);
 
-        // Gestão da foto
+        // Atualizar dados básicos
+        $updateData = [
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'phone' => $validated['phone'],
+            'type' => $validated['type'],
+            'specialty_id' => $validated['specialty_id'] ?? null,
+            'availability' => $validated['availability'] ?? null,
+            'temporary_roles' => $validated['temporary_roles'] ?? [],
+            'is_active' => $validated['is_active'] ?? $user->is_active,
+        ];
+
+        // Atualizar senha apenas se fornecida
+        if (!empty($validated['password'])) {
+            $updateData['password'] = Hash::make($validated['password']);
+        }
+
+        $user->update($updateData);
+
+        // Atualizar role principal
+        $user->syncRoles([$validated['primary_role']]);
+
+        // Upload de nova foto
         if ($request->hasFile('photo')) {
+            // Apagar foto antiga
             if ($user->photo) {
                 Storage::disk('public')->delete($user->photo);
             }
-            $file = $request->file('photo');
-            $fileName = time() . '_' . str_replace(' ', '_', $validated['name']) . '.' . $file->getClientOriginalExtension();
-            $validated['photo'] = $file->storeAs('users/photos', $fileName, 'public');
-        } else {
-            unset($validated['photo']);
+            $path = $request->file('photo')->store('users/photos', 'public');
+            $user->update(['photo' => $path]);
         }
 
-        // Gestão da password
-        if (!empty($validated['password'])) {
-            $validated['password'] = bcrypt($validated['password']);
-            $validated['must_change_password'] = false; // Resetar flag após mudança
-        } else {
-            unset($validated['password']);
-            unset($validated['must_change_password']);
-        }
-
-        $user->update($validated);
-        $user->syncRoles($validated['role']);
-
-        return redirect()->route('users.index')->with('success', 'Utilizador "' . $user->name . '" atualizado com sucesso!');
+        return redirect()->route('users.index')->with('success', '✅ Utilizador atualizado com sucesso!');
     }
 
     /**
-     * Toggle active/inactive status.
+     * Ativar/Desativar utilizador
      */
-    public function toggleStatus(string $id)
+    public function toggleStatus($id)
     {
         $user = User::findOrFail($id);
-        $user->is_active = !$user->is_active;
-        $user->save();
+        $user->update(['is_active' => !$user->is_active]);
 
-        $message = $user->is_active ? 'Utilizador ativado com sucesso.' : 'Utilizador desativado com sucesso.';
-        return redirect()->route('users.index')->with('success', $message);
+        $status = $user->is_active ? 'ativado' : 'desativado';
+        return back()->with('success', "✅ Utilizador {$status} com sucesso!");
     }
 
     /**
-     * Remove the specified resource from storage.
+     * Eliminar utilizador
      */
-    public function destroy(string $id)
+    public function destroy($id)
     {
         $user = User::findOrFail($id);
-        
+
+        // Não permitir eliminar o próprio utilizador
+        if ($user->id === auth()->id()) {
+            return back()->with('error', '❌ Não pode eliminar o seu próprio utilizador!');
+        }
+
+        // Apagar foto se existir
         if ($user->photo) {
             Storage::disk('public')->delete($user->photo);
         }
-        
+
         $user->delete();
 
-        return redirect()->route('users.index')->with('success', 'Utilizador eliminado com sucesso.');
+        return redirect()->route('users.index')->with('success', '✅ Utilizador eliminado com sucesso!');
     }
 }

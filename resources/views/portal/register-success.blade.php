@@ -6,10 +6,10 @@
     <title>Conta Criada • Makombe</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;700;900&display=swap" rel="stylesheet">
     
     <style>
-        body { font-family: 'Lato', sans-serif; }
+        body { font-family: 'Poppins', sans-serif; }
         
         /* CSS de Impressão - Apenas credenciais aparecem */
         @media print {
@@ -47,7 +47,7 @@
         
         {{-- ÁREA IMPRESSA (invisível na tela, visível ao imprimir) --}}
         <div id="printArea" class="hidden">
-            <div style="font-family: 'Lato', Arial, sans-serif; color: #1f2937; max-width: 140mm; margin: 0 auto; padding: 5mm;">
+            <div style="font-family: 'Poppins', Arial, sans-serif; color: #1f2937; max-width: 140mm; margin: 0 auto; padding: 5mm;">
                 
                 <!-- Cabeçalho Compacto -->
                 <div style="border-bottom: 3px solid #10b981; padding-bottom: 8px; margin-bottom: 10px;">

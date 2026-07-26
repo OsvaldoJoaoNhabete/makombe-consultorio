@@ -118,19 +118,32 @@
 
                     <div>
                         <label class="block text-sm font-medium text-gray-700 mb-2">
-                            Função no Sistema <span class="text-red-500">*</span>
+                            Perfil Principal <span class="text-red-500">*</span>
                         </label>
-                        <select name="role" id="role" 
-                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition bg-white {{ $errors->has('role') ? 'border-red-500 bg-red-50' : '' }}" 
+                        <select name="primary_role" id="primary_role" 
+                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition bg-white {{ $errors->has('primary_role') ? 'border-red-500 bg-red-50' : '' }}" 
                                 required>
                             @foreach($roles as $r)
-                                <option value="{{ $r->name }}" {{ old('role', $user->roles->first()->name) == $r->name ? 'selected' : '' }}>{{ $r->name }}</option>
+                                <option value="{{ $r->name }}" {{ old('primary_role', $user->roles->first()?->name) == $r->name ? 'selected' : '' }}>{{ $r->name }}</option>
                             @endforeach
                         </select>
-                        @error('role') <p class="mt-1 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
+                        @error('primary_role') <p class="mt-1 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
                     </div>
 
                     <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            Tipo de Utilizador <span class="text-red-500">*</span>
+                        </label>
+                        <select name="type" id="type" 
+                                class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition bg-white {{ $errors->has('type') ? 'border-red-500 bg-red-50' : '' }}" 
+                                required>
+                            <option value="staff" {{ old('type', $user->type) == 'staff' ? 'selected' : '' }}>Staff / Profissional</option>
+                            <option value="patient" {{ old('type', $user->type) == 'patient' ? 'selected' : '' }}>Paciente</option>
+                        </select>
+                        @error('type') <p class="mt-1 text-sm text-red-600"><i class="fas fa-exclamation-circle mr-1"></i>{{ $message }}</p> @enderror
+                    </div>
+
+                    <div id="specialty_field">
                         <label class="block text-sm font-medium text-gray-700 mb-2">
                             Especialidade <span class="text-gray-400 text-xs">(Opcional)</span>
                         </label>
@@ -142,6 +155,45 @@
                             @endforeach
                         </select>
                     </div>
+
+                    <div id="availability_field">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-clock text-purple-600"></i> Disponibilidade de Atendimento
+                        </label>
+                        <textarea name="availability" id="availability" rows="2" 
+                                  class="w-full px-4 py-2.5 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 outline-none transition" 
+                                  placeholder="Ex: Segunda a Sexta: 08h00 - 12h00 e 14h00 - 17h00">{{ old('availability', $user->availability) }}</textarea>
+                        <p class="text-xs text-gray-500 mt-1">
+                            <i class="fas fa-info-circle"></i> Esta informação pode ser exibida no portal do paciente para agendamento.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <hr class="border-gray-100">
+
+            <!-- Perfis Temporários -->
+            <div>
+                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    <i class="fas fa-user-shield text-amber-600"></i> Perfis Temporários / Adicionais
+                </h3>
+                <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg mb-4">
+                    <p class="text-sm text-amber-800">
+                        <i class="fas fa-info-circle mr-1"></i>
+                        Marque perfis adicionais para conceder acesso temporário a este utilizador. 
+                        Por exemplo: dar acesso de "Gerente" a um Médico para que possa ver relatórios financeiros. 
+                        O sistema somará estas permissões ao perfil principal.
+                    </p>
+                </div>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                    @foreach($roles as $role)
+                        <label class="flex items-center gap-2 p-3 border border-gray-200 rounded-lg cursor-pointer hover:bg-gray-50 transition {{ in_array($role->name, $user->temporary_roles ?? []) ? 'bg-purple-50 border-purple-300' : '' }}">
+                            <input type="checkbox" name="temporary_roles[]" value="{{ $role->name }}" 
+                                class="rounded text-purple-600 focus:ring-purple-500"
+                                {{ in_array($role->name, $user->temporary_roles ?? []) ? 'checked' : '' }}>
+                            <span class="text-sm font-medium">{{ $role->name }}</span>
+                        </label>
+                    @endforeach
                 </div>
             </div>
 
@@ -209,6 +261,28 @@
             icon.classList.add('fa-eye');
         }
     }
+
+    // Mostrar/esconder campos de Staff conforme o tipo
+    function toggleStaffFields() {
+        const type = document.getElementById('type').value;
+        const specialtyField = document.getElementById('specialty_field');
+        const availabilityField = document.getElementById('availability_field');
+        
+        if (type === 'staff') {
+            specialtyField.style.display = 'block';
+            availabilityField.style.display = 'block';
+        } else {
+            specialtyField.style.display = 'none';
+            availabilityField.style.display = 'none';
+        }
+    }
+
+    document.getElementById('type').addEventListener('change', toggleStaffFields);
+    
+    // Inicializar ao carregar
+    document.addEventListener('DOMContentLoaded', function() {
+        toggleStaffFields();
+    });
 
     document.getElementById('userForm').addEventListener('submit', function(e) {
         const password = document.getElementById('password').value;
