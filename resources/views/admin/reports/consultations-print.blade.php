@@ -63,10 +63,10 @@
                          onerror="this.src='https://via.placeholder.com/150x60?text=MAKOMBE'">
                     <div>
                         <h1 class="text-2xl font-bold text-gray-900 tracking-tight">MAKOMBE CONSULTÓRIO MÉDICO</h1>
-                        <p class="text-sm text-gray-600">Excelência em Cuidados de Saúde</p>
+                        <p class="text-sm text-gray-600">Aqui você tem Saúde</p>
                         <p class="text-xs text-gray-500 mt-1">
-                            <i class="fas fa-map-marker-alt mr-1"></i> Bairro da Polana, Maputo, Moçambique<br>
-                            <i class="fas fa-phone mr-1"></i> +258 84 117 88 57 | info@makombe.co.mz
+                            <i class="fas fa-map-marker-alt mr-1"></i> Av. Amílcar Cabral, 1154 R/C, Maputo, Moçambique<br>
+                            <i class="fas fa-phone mr-1"></i> +258 84 117 88 57 | info@makombe.com
                         </p>
                     </div>
                 </div>

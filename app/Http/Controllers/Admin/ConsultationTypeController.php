@@ -31,10 +31,10 @@ class ConsultationTypeController extends Controller
             'description' => 'nullable|string|max:500',
         ]);
 
+        $validated['is_active'] = true;
         ConsultationType::create($validated);
 
-        return redirect()->route('consultation-types.index')
-            ->with('success', 'Tipo de consulta criado com sucesso!');
+        return redirect()->route('consultation-types.index')->with('success', '✅ Tipo de consulta criado com sucesso!');
     }
 
     public function edit($id)
@@ -59,15 +59,20 @@ class ConsultationTypeController extends Controller
 
         $type->update($validated);
 
-        return redirect()->route('consultation-types.index')
-            ->with('success', 'Tipo de consulta atualizado com sucesso!');
+        return redirect()->route('consultation-types.index')->with('success', '✅ Tipo de consulta atualizado com sucesso!');
     }
 
     public function destroy($id)
     {
         $type = ConsultationType::findOrFail($id);
         $type->delete();
+        return back()->with('success', '✅ Tipo de consulta eliminado.');
+    }
 
-        return back()->with('success', 'Tipo de consulta eliminado.');
+    public function toggleStatus($id)
+    {
+        $type = ConsultationType::findOrFail($id);
+        $type->update(['is_active' => !$type->is_active]);
+        return back()->with('success', $type->is_active ? '✅ Ativado com sucesso!' : '✅ Desativado com sucesso!');
     }
 }

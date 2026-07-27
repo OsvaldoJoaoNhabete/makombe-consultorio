@@ -225,8 +225,8 @@
                 <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-4">
                     <p class="text-gray-700"><strong>Encarregado de Proteção de Dados</strong></p>
                     <p class="text-gray-600 text-sm mt-2">
-                        📧 dpo@makombe.co.mz<br>
-                        📞 +258 84 123 4567<br>
+                        📧 dpo@makombe.com<br>
+                        📞 +258 84 117 88 57<br>
                         📍 Makombe Consultório Médico, Maputo, Moçambique
                     </p>
                 </div>
@@ -236,9 +236,9 @@
                     <p class="text-gray-700"><strong>Makombe Consultório Médico</strong></p>
                     <p class="text-gray-600 text-sm mt-2">
                         📍 Maputo, Moçambique<br>
-                        📞 +258 84 123 4567<br>
-                        📧 info@makombe.co.mz<br>
-                        🌐 www.makombe.co.mz
+                        📞 +258 84 117 88 57<br>
+                        📧 info@makombe.com<br>
+                        🌐 www.makombe.com
                     </p>
                 </div>
 

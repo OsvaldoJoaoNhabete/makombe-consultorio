@@ -3,266 +3,174 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Payment;
-use App\Models\Patient;
 use App\Models\Consultation;
-use App\Models\Quote;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 use Carbon\Carbon;
 
 class FinanceController extends Controller
 {
-    /**
-     * Dashboard Financeiro Geral
-     * Sugestão 1: Apenas Gerente, Financeiro, Contabilista, Administrador, Proprietária podem ver
-     */
-    public function dashboard(Request $request)
+    public function index(Request $request)
     {
-        $currentMonth = Carbon::now()->month;
-        $currentYear = Carbon::now()->year;
-
-        // Receita total do mês (todas as consultas concluídas)
-        $monthlyRevenue = Consultation::where('status', 'concluida')
-            ->whereMonth('scheduled_at', $currentMonth)
-            ->whereYear('scheduled_at', $currentYear)
-            ->sum('total_amount');
-
-        // Receita acumulada (histórico total)
-        $accumulatedRevenue = Consultation::where('status', 'concluida')
-            ->sum('total_amount');
-
-        // Total de consultas do mês
-        $monthlyConsultations = Consultation::whereMonth('scheduled_at', $currentMonth)
-            ->whereYear('scheduled_at', $currentYear)
-            ->count();
-
-        // Consultas concluídas do mês
-        $completedConsultations = Consultation::where('status', 'concluida')
-            ->whereMonth('scheduled_at', $currentMonth)
-            ->whereYear('scheduled_at', $currentYear)
-            ->count();
-
-        // Receita por médico (ranking do mês)
-        $revenueByDoctor = Consultation::where('status', 'concluida')
-            ->whereMonth('scheduled_at', $currentMonth)
-            ->whereYear('scheduled_at', $currentYear)
-            ->select('doctor_id', DB::raw('SUM(total_amount) as total'))
-            ->groupBy('doctor_id')
-            ->orderByDesc('total')
-            ->with('doctor')
-            ->limit(10)
-            ->get();
-
-        // Pagamentos pendentes
-        $pendingPayments = Consultation::where('payment_status', 'pendente')
-            ->where('status', 'concluida')
-            ->count();
-
-        $stats = [
-            'monthly_revenue' => $monthlyRevenue,
-            'accumulated_revenue' => $accumulatedRevenue,
-            'monthly_consultations' => $monthlyConsultations,
-            'completed_consultations' => $completedConsultations,
-            'pending_payments' => $pendingPayments,
-        ];
-
-        return view('admin.finance.dashboard', compact('stats', 'revenueByDoctor', 'currentMonth', 'currentYear'));
-    }
-
-
-    /**
-     * Lista de pagamentos
-     */
-    public function payments(Request $request)
-    {
+        $user = Auth::user();
+        $search = $request->input('search');
         $status = $request->input('status', 'all');
-        $method = $request->input('method', 'all');
-        $dateFrom = $request->input('date_from');
-        $dateTo = $request->input('date_to');
+        $startDate = $request->input('start_date');
+        $endDate = $request->input('end_date');
+        $period = $request->input('period', 'month');
+        $paymentMethod = $request->input('payment_method', 'all');
 
-        $query = Payment::with(['patient', 'consultation', 'createdBy']);
+        $query = Consultation::query()->with(['patient', 'doctor']);
+        if ($user->hasRole('Medico|Enfermeiro')) {
+            $query->where('doctor_id', $user->id);
+        }
+
+        if ($search) {
+            $query->where(function ($q) use ($search) {
+                $q->whereHas('patient', function ($pq) use ($search) {
+                    $pq->where('full_name', 'like', "%{$search}%")->orWhere('nid', 'like', "%{$search}%");
+                })->orWhere('payment_reference', 'like', "%{$search}%");
+            });
+        }
 
         if ($status !== 'all') {
-            $query->where('status', $status);
+            $query->where('payment_confirmed', $status === 'confirmado');
+        }
+        if ($paymentMethod !== 'all') {
+            $query->where('payment_method', $paymentMethod);
         }
 
-        if ($method !== 'all') {
-            $query->where('method', $method);
+        if ($period !== 'custom') {
+            if ($period === 'today') $query->whereDate('scheduled_at', today());
+            elseif ($period === 'week') $query->whereBetween('scheduled_at', [now()->startOfWeek(), now()->endOfWeek()]);
+            elseif ($period === 'month') $query->whereMonth('scheduled_at', now()->month)->whereYear('scheduled_at', now()->year);
+            elseif ($period === 'year') $query->whereYear('scheduled_at', now()->year);
+        } elseif ($startDate && $endDate) {
+            $query->whereBetween('scheduled_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59']);
         }
 
-        if ($dateFrom) {
-            $query->whereDate('created_at', '>=', $dateFrom);
+        $consultations = $query->orderByDesc('scheduled_at')->paginate(15)->withQueryString();
+
+        $statsQuery = Consultation::query();
+        if ($user->hasRole('Medico|Enfermeiro')) $statsQuery->where('doctor_id', $user->id);
+        
+        if ($period !== 'custom') {
+            if ($period === 'today') $statsQuery->whereDate('scheduled_at', today());
+            elseif ($period === 'week') $statsQuery->whereBetween('scheduled_at', [now()->startOfWeek(), now()->endOfWeek()]);
+            elseif ($period === 'month') $statsQuery->whereMonth('scheduled_at', now()->month)->whereYear('scheduled_at', now()->year);
+            elseif ($period === 'year') $statsQuery->whereYear('scheduled_at', now()->year);
+        } elseif ($startDate && $endDate) {
+            $statsQuery->whereBetween('scheduled_at', [$startDate . ' 00:00:00', $endDate . ' 23:59:59']);
         }
 
-        if ($dateTo) {
-            $query->whereDate('created_at', '<=', $dateTo);
-        }
-
-        $payments = $query->orderByDesc('created_at')->paginate(15)->withQueryString();
+        $totalReceita = (float) $statsQuery->where('payment_confirmed', true)->sum('total_amount');
+        $totalPendente = (float) $statsQuery->where('payment_confirmed', false)->sum('total_amount');
+        $totalPagamentos = (int) $statsQuery->where('payment_confirmed', true)->count();
 
         $stats = [
-            'total' => Payment::count(),
-            'confirmados' => Payment::where('status', 'confirmado')->count(),
-            'pendentes' => Payment::where('status', 'pendente')->count(),
-            'cancelados' => Payment::where('status', 'cancelado')->count(),
+            'total_receita' => $totalReceita,
+            'total_pendente' => $totalPendente,
+            'total_pagamentos' => $totalPagamentos,
+            'media_por_consulta' => $totalPagamentos > 0 ? ($totalReceita / $totalPagamentos) : 0,
+            'media_pagamento' => $totalPagamentos > 0 ? ($totalReceita / $totalPagamentos) : 0,
         ];
 
-        return view('admin.finance.payments', compact('payments', 'stats', 'status', 'method', 'dateFrom', 'dateTo'));
-    }
-
-     /**
-     * Formulário de criação de pagamento
-     */
-    public function createPayment()
-    {
-        $patients = \App\Models\Patient::where('is_active', true)
-            ->orderBy('full_name')
-            ->get();
-
-        // Buscar consultas com pagamento pendente ou parcial para facilitar o vínculo
-        $pendingConsultations = \App\Models\Consultation::whereIn('payment_status', ['pendente', 'parcial'])
-            ->with(['patient', 'doctor'])
-            ->orderByDesc('scheduled_at')
-            ->get();
-
-        return view('admin.finance.form', compact('patients', 'pendingConsultations'));
-    }
-
-    /**
-     * Salvar pagamento
-     */
-    public function storePayment(Request $request)
-    {
-        $validated = $request->validate([
-            'patient_id' => ['required', 'exists:patients,id'],
-            'consultation_id' => ['nullable', 'exists:consultations,id'],
-            'quote_id' => ['nullable', 'exists:quotes,id'],
-            'amount' => ['required', 'numeric', 'min:0.01'],
-            'method' => ['required', 'in:mpesa,emola,transferencia,numerario,cheque,cartao,seguradora'],
-            'reference' => ['nullable', 'string', 'max:100'],
-            'description' => ['nullable', 'string', 'max:500'],
-            'paid_at' => ['nullable', 'date'],
-        ], [
-            'patient_id.required' => 'Selecione um paciente.',
-            'amount.required' => 'O valor é obrigatório.',
-            'amount.min' => 'O valor deve ser maior que zero.',
-            'method.required' => 'Selecione o método de pagamento.',
-        ]);
-
-        $payment = \App\Models\Payment::create([
-            'patient_id' => $validated['patient_id'],
-            'consultation_id' => $validated['consultation_id'] ?? null,
-            'quote_id' => $validated['quote_id'] ?? null,
-            'amount' => $validated['amount'],
-            'method' => $validated['method'],
-            'reference' => $validated['reference'] ?? null,
-            'description' => $validated['description'] ?? null,
-            'paid_at' => $validated['paid_at'] ?? now(),
-            'status' => 'confirmado',
-            'created_by' => Auth::id(),
-        ]);
-
-        // Atualizar status de pagamento da consulta se vinculada
-        if (!empty($validated['consultation_id'])) {
-            \App\Models\Consultation::where('id', $validated['consultation_id'])
-                ->update(['payment_status' => 'pago']);
-        }
-
-        \Log::info('Pagamento registado', [
-            'payment_id' => $payment->id,
-            'amount' => $payment->amount,
-            'patient_id' => $payment->patient_id,
-            'created_by' => Auth::id(),
-        ]);
-
-        return redirect()
-            ->route('financeiro.payments.index')
-            ->with('success', "✅ Pagamento de " . number_format($payment->amount, 2, ',', '.') . " MT registado com sucesso!");
-    }
-
-    /**
-     * Detalhes do pagamento
-     */
-    public function showPayment($id)
-    {
-        $payment = Payment::with(['patient', 'consultation.doctor', 'createdBy'])->findOrFail($id);
-        return view('admin.finance.show', compact('payment'));
-    }
-
-    /**
-     * Confirmar pagamento
-     */
-    public function confirmPayment($id)
-    {
-        $payment = Payment::findOrFail($id);
-        $payment->update(['status' => 'confirmado', 'paid_at' => now()]);
-
-        if ($payment->consultation_id) {
-            Consultation::where('id', $payment->consultation_id)
-                ->update(['payment_status' => 'pago']);
-        }
-
-        return back()->with('success', '✅ Pagamento confirmado!');
-    }
-
-    /**
-     * Cancelar pagamento
-     */
-    public function cancelPayment($id)
-    {
-        $payment = Payment::findOrFail($id);
-        $payment->update(['status' => 'cancelado']);
-
-        if ($payment->consultation_id) {
-            Consultation::where('id', $payment->consultation_id)
-                ->update(['payment_status' => 'pendente']);
-        }
-
-        return back()->with('success', 'Pagamento cancelado.');
-    }
-
-    /**
-     * Relatórios
-     */
-    public function reports(Request $request)
-    {
-        $dateFrom = $request->input('date_from', Carbon::now()->startOfMonth()->format('Y-m-d'));
-        $dateTo = $request->input('date_to', Carbon::now()->endOfMonth()->format('Y-m-d'));
-
-        $payments = Payment::where('status', 'confirmado')
-            ->whereBetween('created_at', [$dateFrom, $dateTo])
-            ->with(['patient'])
-            ->get();
-
-        $totalReceita = $payments->sum('amount');
-        $totalPagamentos = $payments->count();
-        $mediaPagamento = $totalPagamentos > 0 ? $totalReceita / $totalPagamentos : 0;
-
-        // Por método
-        $byMethod = $payments->groupBy('method')->map(function($group) {
-            return [
-                'count' => $group->count(),
-                'total' => $group->sum('amount'),
+        $paymentsQuery = Consultation::query()->with(['patient'])->where('payment_confirmed', true);
+        if ($user->hasRole('Medico|Enfermeiro')) $paymentsQuery->where('doctor_id', $user->id);
+        
+        $recentConsultations = $paymentsQuery->orderByDesc('payment_confirmed_at')->limit(10)->get();
+        $payments = $recentConsultations->map(function ($c) {
+            return (object) [
+                'id' => $c->id, 'patient_id' => $c->patient_id, 'patient' => $c->patient,
+                'amount' => $c->total_amount, 'method' => $c->payment_method,
+                'status' => 'confirmado', 'created_at' => $c->payment_confirmed_at ?? $c->created_at,
             ];
         });
 
-        // Por dia
-        $byDay = $payments->groupBy(function($payment) {
-            return $payment->created_at->format('Y-m-d');
-        })->map(function($group) {
-            return [
-                'count' => $group->count(),
-                'total' => $group->sum('amount'),
-            ];
-        })->sortKeys();
+        $last7Days = []; $revenue7Days = [];
+        for ($i = 6; $i >= 0; $i--) {
+            $data = now()->subDays($i);
+            $diaQuery = Consultation::query()->whereDate('scheduled_at', $data)->where('payment_confirmed', true);
+            if ($user->hasRole('Medico|Enfermeiro')) $diaQuery->where('doctor_id', $user->id);
+            $last7Days[] = $data->format('d/m');
+            $revenue7Days[] = (float) $diaQuery->sum('total_amount');
+        }
 
-        return view('admin.finance.reports', compact(
-            'payments', 'totalReceita', 'totalPagamentos', 'mediaPagamento',
-            'byMethod', 'byDay', 'dateFrom', 'dateTo'
+        $metodoQuery = Consultation::query()->where('payment_confirmed', true);
+        if ($user->hasRole('Medico|Enfermeiro')) $metodoQuery->where('doctor_id', $user->id);
+        
+        $paymentsByMethod = $metodoQuery->select('payment_method as method', DB::raw('SUM(total_amount) as total'))
+            ->groupBy('payment_method')->get()->map(function ($item) {
+                return (object) ['method' => $item->method, 'total' => (float) $item->total];
+            })->values();
+
+        return view('admin.finance.index', compact(
+            'consultations', 'stats', 'search', 'status', 'startDate', 'endDate', 
+            'period', 'paymentMethod', 'payments', 'last7Days', 'revenue7Days', 'paymentsByMethod'
         ));
+    }
+
+    // --- MÉTODOS ADICIONAIS PARA EVITAR ERROS DE ROTAS ---
+
+    public function reports()
+    {
+        // Envia as variáveis que a view reports.blade.php espera
+        $dateFrom = now()->startOfMonth()->format('Y-m-d');
+        $dateTo = now()->endOfMonth()->format('Y-m-d');
+        
+        return view('admin.finance.reports', compact('dateFrom', 'dateTo'));
+    }
+
+    public function payments()
+    {
+        $user = Auth::user();
+        $query = Consultation::query()->with(['patient', 'doctor'])->where('payment_confirmed', true);
+        if ($user->hasRole('Medico|Enfermeiro')) $query->where('doctor_id', $user->id);
+        
+        $payments = $query->orderByDesc('payment_confirmed_at')->paginate(15);
+        return view('admin.finance.payments', compact('payments'));
+    }
+
+    public function createPayment()
+    {
+        // Redireciona para a criação de consulta, pois os pagamentos são registados lá
+        return redirect()->route('consultations.create')->with('info', 'Os pagamentos são registados no momento do agendamento da consulta.');
+    }
+
+    public function storePayment(Request $request)
+    {
+        return redirect()->route('financeiro.index')->with('error', 'Utilize o formulário de agendamento de consultas para registar pagamentos.');
+    }
+
+    public function showPayment($id)
+    {
+        $consultation = Consultation::with(['patient', 'doctor'])->findOrFail($id);
+        return view('admin.finance.payment-show', compact('consultation'));
+    }
+
+    public function confirmPayment($id)
+    {
+        $consultation = Consultation::findOrFail($id);
+        $consultation->update([
+            'payment_confirmed' => true,
+            'payment_confirmed_at' => now(),
+            'payment_confirmed_by' => Auth::id(),
+            'status' => 'confirmada'
+        ]);
+        return back()->with('success', 'Pagamento confirmado com sucesso!');
+    }
+
+    public function cancelPayment($id)
+    {
+        $consultation = Consultation::findOrFail($id);
+        $consultation->update([
+            'payment_confirmed' => false,
+            'payment_confirmed_at' => null,
+            'payment_confirmed_by' => null,
+            'status' => 'agendada'
+        ]);
+        return back()->with('success', 'Pagamento cancelado.');
     }
 }

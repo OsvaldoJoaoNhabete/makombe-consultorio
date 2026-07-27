@@ -35,6 +35,7 @@ use App\Http\Controllers\Admin\ManagerialReportsController;
 use App\Http\Controllers\Admin\ContentManagementController;
 use App\Http\Controllers\Admin\SpecialtyController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\Admin\PermissionManageController;
 
 /*
 |--------------------------------------------------------------------------
@@ -244,13 +245,13 @@ Route::middleware(['auth'])->group(function () {
         });
 
         // ----------------------------------------
-        // Módulo: Financeiro
+        // Módulo: Financeiro (Acesso para Admin, Gerente, Financeiro E Médico/Enfermeiro)
         // ----------------------------------------
-        Route::middleware('role:Administrador|Gerente|Financeiro|Contabilista|Proprietária')
+        Route::middleware('role:Administrador|Gerente|Financeiro|Medico|Enfermeiro')
             ->prefix('financeiro')
             ->name('financeiro.')
             ->group(function () {
-                Route::get('/', [FinanceController::class, 'dashboard'])->name('index');
+                Route::get('/', [FinanceController::class, 'index'])->name('index');
                 Route::get('/relatorios', [FinanceController::class, 'reports'])->name('reports');
                 
                 Route::prefix('pagamentos')->name('payments.')->group(function () {
@@ -262,6 +263,7 @@ Route::middleware(['auth'])->group(function () {
                     Route::post('/{id}/cancelar', [FinanceController::class, 'cancelPayment'])->name('cancel');
                 });
             });
+
 
         // ----------------------------------------
         // Módulo: Notificações
@@ -337,13 +339,14 @@ Route::middleware(['auth'])->group(function () {
             });
 
         // ----------------------------------------
-        // Módulo: Relatórios Gerenciais
+        // Módulo: Relatórios (Acesso para Admin, Gerente E Médico/Enfermeiro)
         // ----------------------------------------
-        Route::middleware('role:Administrador|Gerente')
+        Route::middleware('role:Administrador|Gerente|Medico|Enfermeiro')
             ->prefix('relatorios')
             ->name('reports.')
             ->group(function () {
                 Route::get('/', [ManagerialReportsController::class, 'index'])->name('index');
+                Route::get('/consultas/gerar', [ManagerialReportsController::class, 'generateConsultationReport'])->name('generate.consultations');
             });
 
         // ----------------------------------------
@@ -397,6 +400,33 @@ Route::middleware(['auth'])->group(function () {
                 
                 Route::get('/sobre-nos', [ContentManagementController::class, 'about'])->name('about');
                 Route::post('/sobre-nos', [ContentManagementController::class, 'updateAbout'])->name('about.update');
+            });
+
+                // ----------------------------------------
+                // Módulo: Gestão de Permissões (Apenas Admin)
+                // ----------------------------------------
+                Route::middleware('role:Administrador')
+                    ->prefix('permissoes')
+                    ->name('permissions.')
+                    ->group(function () {
+                        Route::get('/', [PermissionManageController::class, 'index'])->name('index');
+                        Route::put('/{user}', [PermissionManageController::class, 'update'])->name('update');
+                    });
+
+        // ----------------------------------------
+        // Módulo: Tipos de Consulta e Preços (Apenas Admin/Gerente)
+        // ----------------------------------------
+        Route::middleware('role:Administrador|Gerente')
+            ->prefix('tipos-consulta')
+            ->name('consultation-types.')
+            ->group(function () {
+                Route::get('/', [ConsultationTypeController::class, 'index'])->name('index');
+                Route::get('/criar', [ConsultationTypeController::class, 'create'])->name('create');
+                Route::post('/', [ConsultationTypeController::class, 'store'])->name('store');
+                Route::get('/{id}/editar', [ConsultationTypeController::class, 'edit'])->name('edit');
+                Route::put('/{id}', [ConsultationTypeController::class, 'update'])->name('update');
+                Route::delete('/{id}', [ConsultationTypeController::class, 'destroy'])->name('destroy');
+                Route::post('/{id}/toggle', [ConsultationTypeController::class, 'toggleStatus'])->name('toggle');
             });
     });
 });

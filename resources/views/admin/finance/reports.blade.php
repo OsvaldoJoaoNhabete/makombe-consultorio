@@ -16,13 +16,12 @@
         <form method="GET" action="{{ route('financeiro.reports') }}" class="flex flex-col md:flex-row gap-3 items-end">
             <div class="flex-1">
                 <label class="block text-xs font-semibold text-gray-600 mb-1">De</label>
-                <input type="date" name="date_from" value="{{ $dateFrom }}" 
+                <input type="date" name="date_from" value="{{ $dateFrom ?? now()->startOfMonth()->format('Y-m-d') }}" class="...">
                        class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
             <div class="flex-1">
                 <label class="block text-xs font-semibold text-gray-600 mb-1">Até</label>
-                <input type="date" name="date_to" value="{{ $dateTo }}" 
-                       class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <input type="date" name="date_to" value="{{ $dateTo ?? now()->endOfMonth()->format('Y-m-d') }}" class="...">                       class="w-full px-3 py-2.5 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
             </div>
             <button type="submit" class="px-6 py-2.5 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-medium">
                 <i class="fas fa-filter mr-1"></i> Gerar Relatório

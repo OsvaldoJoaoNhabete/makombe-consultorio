@@ -10,8 +10,8 @@
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     
-    <!-- Fonte Poppins (Preferência do Sistema) -->
-    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Fonte Lato (Preferência do Sistema) -->
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <style>
@@ -58,6 +58,7 @@
 </head>
 <body class="bg-slate-50 text-slate-800">
 
+    <!-- Overlay para Mobile -->
     <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-40 hidden md:hidden" onclick="toggleSidebar()"></div>
 
     <aside class="sidebar" id="sidebar">
@@ -77,85 +78,119 @@
 
         @auth
         <nav class="flex-1 overflow-y-auto py-6 px-3 space-y-1">
-            <div class="px-3 mb-2 text-[10px] font-bold text-violet-300 uppercase tracking-widest">Principal</div>
-            
-            <a href="{{ route('dashboard') }}" class="nav-item {{ request()->routeIs('dashboard') ? 'active' : '' }}">
-                <i class="fas fa-th-large"></i> Dashboard
-            </a>
-            <a href="{{ route('profile.edit') }}" class="nav-item flex items-center gap-3 px-4 py-3 rounded-lg transition-all duration-200 {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
-                <i class="fas fa-user"></i>
-                        <span>Meu Perfil</span>
-                    </a>
-            <a href="{{ route('patients.index') }}" class="nav-item {{ request()->routeIs('patients.*') ? 'active' : '' }}">
-                <i class="fas fa-users"></i> Pacientes
-            </a>
-            <a href="{{ route('consultations.index') }}" class="nav-item {{ request()->routeIs('consultations.*') ? 'active' : '' }}">
-                <i class="fas fa-calendar-check"></i> Consultas
-            </a>
-            <a href="{{ route('quotes.index') }}" class="nav-item {{ request()->routeIs('quotes.*') ? 'active' : '' }}">
-                <i class="fas fa-file-invoice-dollar"></i> Cotações
-            </a>
+    
+    <!-- SECÇÃO: PRINCIPAL -->
+    <div class="px-3 mb-2 text-[10px] font-bold text-violet-300 uppercase tracking-widest">Principal</div>
+    
+    @role('Medico|Enfermeiro')
+        <a href="{{ route('doctor.index') }}" class="nav-item {{ request()->routeIs('doctor.*') ? 'active' : '' }}">
+            <i class="fas fa-th-large"></i> Meu Painel
+        </a>
+    @endrole
 
-            {{-- CORREÇÃO AQUI: Uso do operador nullsafe (?->) e fallback (?? []) --}}
-            @php 
-                $userRoles = auth()->user()->roles?->pluck('name')->toArray() ?? []; 
-            @endphp
-            
-            @if(in_array('Medico', $userRoles) || in_array('Administrador', $userRoles) || in_array('Gerente', $userRoles))
-                <a href="{{ route('doctor.index') }}" class="nav-item {{ request()->routeIs('doctor.*') ? 'active' : '' }}">
-                    <i class="fas fa-user-md"></i> Meu Atendimento
-                </a>
-            @endif
+    @role('Administrador|Gerente')
+        <a href="{{ route('admin.dashboard') }}" class="nav-item {{ request()->routeIs('admin.dashboard') ? 'active' : '' }}">
+            <i class="fas fa-th-large"></i> Dashboard
+        </a>
+    @endrole
+    
+    <a href="{{ route('profile.edit') }}" class="nav-item {{ request()->routeIs('profile.edit') ? 'active' : '' }}">
+        <i class="fas fa-user-circle"></i> Meu Perfil
+    </a>
 
-            <div class="px-3 mt-6 mb-2 text-[10px] font-bold text-violet-300 uppercase tracking-widest">Gestão</div>
-            
-            <a href="{{ route('financeiro.index') }}" class="nav-item {{ request()->routeIs('financeiro.*') ? 'active' : '' }}">
-                <i class="fas fa-coins"></i> Financeiro
-            </a>
-            <a href="{{ route('reports.index') }}" class="nav-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
-                <i class="fas fa-chart-pie"></i> Relatórios
-            </a>
-            <a href="{{ route('activities.index') }}" class="nav-item {{ request()->routeIs('activities.*') ? 'active' : '' }}">
-                <i class="fas fa-history"></i> Atividades
-            </a>
+    @role('Medico|Enfermeiro')
+        <a href="{{ route('consultations.index') }}" class="nav-item {{ request()->routeIs('consultations.*') ? 'active' : '' }}">
+            <i class="fas fa-calendar-check"></i> Minhas Consultas
+        </a>
+    @endrole
 
-            @if(in_array('Administrador', $userRoles) || in_array('Gerente', $userRoles))
-                <div class="px-3 mt-6 mb-2 text-[10px] font-bold text-violet-300 uppercase tracking-widest">Administração</div>
-                
-                <a href="{{ route('users.index') }}" class="nav-item {{ request()->routeIs('users.*') ? 'active' : '' }}">
-                    <i class="fas fa-user-shield"></i> Utilizadores
-                </a>
-                <a href="{{ route('admin.specialties.index') }}" class="nav-item {{ request()->routeIs('admin.specialties.*') ? 'active' : '' }}">
-                    <i class="fas fa-stethoscope"></i> Especialidades
-                </a>
-                <a href="{{ route('insurances.index') }}" class="nav-item {{ request()->routeIs('insurances.*') ? 'active' : '' }}">
-                    <i class="fas fa-shield-alt"></i> Seguradoras
-                </a>
-                <a href="{{ route('admin.content.index') }}" class="nav-item {{ request()->routeIs('admin.content.*') ? 'active' : '' }}">
-                    <i class="fas fa-globe"></i> Gestão de Conteúdo
-                </a>
-            @endif
-        </nav>
+    @role('Administrador|Gerente|Atendente')
+        <a href="{{ route('patients.index') }}" class="nav-item {{ request()->routeIs('patients.*') ? 'active' : '' }}">
+            <i class="fas fa-users"></i> Pacientes
+        </a>
+        <a href="{{ route('consultations.index') }}" class="nav-item {{ request()->routeIs('consultations.*') ? 'active' : '' }}">
+            <i class="fas fa-calendar-check"></i> Consultas
+        </a>
+        <a href="{{ route('quotes.index') }}" class="nav-item {{ request()->routeIs('quotes.*') ? 'active' : '' }}">
+            <i class="fas fa-file-invoice-dollar"></i> Cotações
+        </a>
+    @endrole
+
+        <!-- SECÇÃO: FINANCEIRO & DADOS -->
+    <div class="px-3 mt-6 mb-2 text-[10px] font-bold text-violet-300 uppercase tracking-widest">Financeiro & Dados</div>
+    
+    @role('Administrador|Gerente|Financeiro')
+        <a href="{{ route('financeiro.index') }}" class="nav-item {{ request()->routeIs('financeiro.*') ? 'active' : '' }}">
+            <i class="fas fa-coins"></i> Financeiro
+        </a>
+    @endrole
+    
+    @role('Administrador|Gerente')
+        <a href="{{ route('reports.index') }}" class="nav-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
+            <i class="fas fa-chart-pie"></i> Relatórios Gerais
+        </a>
+    @endrole
+
+    @role('Medico|Enfermeiro')
+        <a href="{{ route('reports.index') }}" class="nav-item {{ request()->routeIs('reports.*') ? 'active' : '' }}">
+            <i class="fas fa-chart-bar"></i> Meus Relatórios
+        </a>
+    @endrole
+
+    <a href="{{ route('activities.index') }}" class="nav-item {{ request()->routeIs('activities.*') ? 'active' : '' }}">
+        <i class="fas fa-history"></i> Histórico de Atividades
+    </a>
+
+    <!-- SECÇÃO: ADMINISTRAÇÃO (Restrito) -->
+    @role('Administrador|Gerente')
+        <div class="px-3 mt-6 mb-2 text-[10px] font-bold text-violet-300 uppercase tracking-widest">Administração</div>
+        
+        <a href="{{ route('users.index') }}" class="nav-item {{ request()->routeIs('users.*') ? 'active' : '' }}">
+            <i class="fas fa-user-shield"></i> Utilizadores
+        </a>
+        
+        @role('Administrador')
+            <a href="{{ route('permissions.index') }}" class="nav-item {{ request()->routeIs('permissions.*') ? 'active' : '' }}">
+                <i class="fas fa-key"></i> Gestão de Permissões
+            </a>
+        @endrole
+
+        <a href="{{ route('admin.specialties.index') }}" class="nav-item {{ request()->routeIs('admin.specialties.*') ? 'active' : '' }}">
+            <i class="fas fa-stethoscope"></i> Especialidades
+        </a>
+        
+        <a href="{{ route('consultation-types.index') }}" class="nav-item {{ request()->routeIs('consultation-types.*') ? 'active' : '' }}">
+            <i class="fas fa-tags"></i> Tipos de Consulta e Preços
+        </a>
+        
+        <a href="{{ route('insurances.index') }}" class="nav-item {{ request()->routeIs('insurances.*') ? 'active' : '' }}">
+            <i class="fas fa-shield-alt"></i> Seguradoras
+        </a>
+        
+        <a href="{{ route('admin.content.index') }}" class="nav-item {{ request()->routeIs('admin.content.*') ? 'active' : '' }}">
+            <i class="fas fa-globe"></i> Gestão de Conteúdo
+        </a>
+    @endrole
+</nav>
         @endauth
 
-        <!-- User Profile Area -->
+        <!-- User Profile Area (Rodapé da Sidebar) -->
         <div class="p-4 border-t border-white/10 bg-black/10">
             @auth
                 <div class="flex items-center gap-3">
-                    <div class="h-11 w-11 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-white font-bold shadow-lg border-2 border-white/20 overflow-hidden">
-                        {{-- Verifica se existe foto, senão mostra a inicial --}}
-                        @if(auth()->user()->profile_photo_path)
-                            <img src="{{ asset('storage/' . auth()->user()->profile_photo_path) }}" alt="Foto" class="w-full h-full object-cover">
+                    <div class="h-11 w-11 rounded-full bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-white font-bold shadow-lg border-2 border-white/20 overflow-hidden flex-shrink-0">
+                        @if(auth()->user()->photo)
+                            <img src="{{ asset('storage/' . auth()->user()->photo) }}" alt="Foto" class="w-full h-full object-cover">
                         @else
                             {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                         @endif
                     </div>
                     <div class="flex-1 min-w-0">
                         <p class="text-sm font-bold text-white truncate">{{ auth()->user()->name }}</p>
-                        {{-- CORREÇÃO AQUI: Uso do operador nullsafe (?->) --}}
-                        <p class="text-xs text-violet-300 truncate">{{ auth()->user()->roles?->first()?->name ?? 'Utilizador' }}</p>
+                        <p class="text-xs text-violet-300 truncate">{{ auth()->user()->roles->pluck('name')->join(', ') }}</p>
                     </div>
-                        <form method="POST" action="{{ route('logout') }}">                        @csrf
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
                         <button type="submit" class="text-violet-300 hover:text-white hover:bg-white/10 p-2 rounded-lg transition" title="Sair">
                             <i class="fas fa-sign-out-alt"></i>
                         </button>
@@ -165,6 +200,7 @@
         </div>
     </aside>
 
+    <!-- CONTEÚDO PRINCIPAL -->
     <div class="main-content">
         <!-- Top Header -->
         <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-30 shadow-sm">
@@ -177,28 +213,23 @@
             
             @auth
                 <div class="flex items-center gap-3">
-                    <span class="hidden sm:inline text-sm text-slate-500">
+                    <span class="hidden sm:inline text-sm text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg">
                         <i class="far fa-calendar-alt mr-1"></i> {{ now()->format('d/m/Y') }}
                     </span>
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit" class="px-4 py-2 bg-red-50 hover:bg-red-100 text-red-600 rounded-lg transition text-sm font-semibold flex items-center gap-2">
-                            <i class="fas fa-sign-out-alt"></i> <span class="hidden sm:inline">Sair</span>
-                        </button>
-                    </form>
                 </div>
             @endauth
         </header>
 
+        <!-- Área de Conteúdo das Views -->
         <main class="p-6 md:p-8">
             @auth
                 @if (session('success'))
-                    <div class="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 flex items-center gap-3 shadow-sm animate-fade-in">
+                    <div class="mb-6 p-4 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 flex items-center gap-3 shadow-sm">
                         <i class="fas fa-check-circle text-xl"></i> {{ session('success') }}
                     </div>
                 @endif
                 @if (session('error'))
-                    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 flex items-center gap-3 shadow-sm animate-fade-in">
+                    <div class="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-red-800 flex items-center gap-3 shadow-sm">
                         <i class="fas fa-exclamation-circle text-xl"></i> {{ session('error') }}
                     </div>
                 @endif
@@ -220,6 +251,7 @@
             @endauth
         </main>
 
+        <!-- Footer -->
         <footer class="bg-white border-t border-slate-200 py-4 px-8 text-center text-sm text-slate-500">
             &copy; {{ date('Y') }} <span class="font-semibold text-violet-700">Makombe Consultório Médico</span>. Todos os direitos reservados.
         </footer>

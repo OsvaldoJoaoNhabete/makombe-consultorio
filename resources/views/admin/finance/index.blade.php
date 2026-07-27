@@ -73,7 +73,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm opacity-90">Pagamentos</p>
-                    <p class="text-3xl font-bold mt-1">{{ $stats['total_pagamentos'] }}</p>
+                    <p class="text-3xl font-bold mt-1">{{ $stats['total_pagamentos'] ?? 0 }}</p>
                     <p class="text-xs opacity-75 mt-1">confirmados</p>
                 </div>
                 <div class="w-14 h-14 bg-white/20 rounded-lg flex items-center justify-center">
@@ -86,7 +86,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-sm opacity-90">Média</p>
-                    <p class="text-3xl font-bold mt-1">{{ number_format($stats['media_pagamento'], 2, ',', '.') }}</p>
+                    <p class="text-3xl font-bold mt-1">{{ number_format($stats['media_pagamento'] ?? 0, 2, ',', '.') }}</p>
                     <p class="text-xs opacity-75 mt-1">MT por pagamento</p>
                 </div>
                 <div class="w-14 h-14 bg-white/20 rounded-lg flex items-center justify-center">

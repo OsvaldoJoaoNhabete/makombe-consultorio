@@ -103,8 +103,7 @@
             <a href="#equipa" class="block py-3 px-4 text-slate-700 hover:bg-makombe-50 hover:text-makombe-700 rounded-lg font-semibold transition mobile-link">Equipa</a>
             <a href="#contactos" class="block py-3 px-4 text-slate-700 hover:bg-makombe-50 hover:text-makombe-700 rounded-lg font-semibold transition mobile-link">Contactos</a>
             <hr class="border-slate-100 my-4">
-            <a href="{{ route('login') }}" class="block w-full py-3 px-4 border-2 border-makombe-600 text-makombe-700 text-center rounded-xl font-bold transition mobile-link">Portal do Paciente</a>
-            <a href="{{ route('login') }}" class="block w-full py-3 px-4 bg-makombe-700 text-white text-center rounded-xl font-bold transition mobile-link">Área Staff</a>
+            <a href="{{ route('login') }}" class="block w-full py-3 px-4 bg-makombe-700 text-white text-center rounded-xl font-bold transition mobile-link">Entrar</a>
         </nav>
     </div>
     <div id="mobileOverlay" class="fixed inset-0 bg-black/50 z-40 hidden lg:hidden backdrop-blur-sm"></div>
@@ -123,7 +122,7 @@
                 <div class="text-white animate-fade-in-up">
                     <div class="inline-flex items-center gap-2 px-4 py-2 bg-white/10 backdrop-blur-sm border border-white/20 rounded-full mb-6">
                         <span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>
-                        <span class="text-sm font-semibold tracking-wide">Atendimento 24h • Maputo, Moçambique</span>
+                        <span class="text-sm font-semibold tracking-wide">Atendimento personalizado • Maputo, Moçambique</span>
                     </div>
                     
                     <h1 class="text-4xl md:text-5xl lg:text-6xl font-black mb-6 leading-tight">

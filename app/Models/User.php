@@ -10,70 +10,79 @@ use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
-    use HasFactory, Notifiable, SoftDeletes, HasRoles;
+    use HasFactory, Notifiable, HasRoles, SoftDeletes;
 
+    /**
+     * Os atributos que podem ser atribuídos em massa.
+     */
     protected $fillable = [
         'name',
         'email',
-        'phone',
         'password',
-        'type',
-        'is_active',
-        'specialty_id',
+        'phone',
         'photo',
-        'must_change_password',
-        
+        'specialty_id',
+        'availability',
+        'temporary_roles',
+        'is_active',
+        'type',
     ];
 
+    /**
+     * Os atributos que devem ser ocultados para serialização.
+     */
     protected $hidden = [
         'password',
         'remember_token',
     ];
 
+    /**
+     * Os atributos que devem ser convertidos.
+     */
     protected $casts = [
         'email_verified_at' => 'datetime',
         'password' => 'hashed',
         'is_active' => 'boolean',
-        'must_change_password' => 'boolean',
+        'temporary_roles' => 'array',
     ];
 
-    // Relação com Especialidade
+    /**
+     * Relacionamento: Utilizador pertence a uma Especialidade
+     */
     public function specialty()
     {
         return $this->belongsTo(Specialty::class, 'specialty_id');
     }
 
-    // Relação com Disponibilidades
-    public function availabilities()
+    /**
+     * Relacionamento: Utilizador tem muitas Consultas (como médico)
+     */
+    public function consultations()
     {
-        return $this->hasMany(ProfessionalAvailability::class, 'user_id');
+        return $this->hasMany(Consultation::class, 'doctor_id');
     }
 
-    // Verificar se tem foto
-    public function hasPhoto(): bool
+    /**
+     * Relacionamento: Utilizador tem muitas Consultas (como paciente)
+     */
+    public function patientConsultations()
     {
-        return !empty($this->photo);
+        return $this->hasMany(Consultation::class, 'patient_id');
     }
 
-    // Obter URL da foto
-    public function getPhotoUrl(): string
+    /**
+     * Relacionamento: Utilizador tem muitos Registos de Atividade
+     */
+    public function activities()
     {
-        if ($this->hasPhoto()) {
-            return asset('storage/' . $this->photo);
-        }
-        
-        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&color=FFFFFF&background=6d28d9&size=128&font-size=0.4';
+        return $this->hasMany(ActivityLog::class, 'user_id');
     }
 
-    // Verificar se é paciente
-    public function isPatient(): bool
+    /**
+     * Scope: Apenas utilizadores ativos
+     */
+    public function scopeActive($query)
     {
-        return $this->type === 'patient';
-    }
-
-    // Verificar se é staff
-    public function isStaff(): bool
-    {
-        return $this->type === 'staff';
+        return $query->where('is_active', true);
     }
 }

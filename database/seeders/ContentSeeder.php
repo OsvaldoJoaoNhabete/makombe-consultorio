@@ -16,10 +16,10 @@ class ContentSeeder extends Seeder
         // Configurações
         SiteSetting::set('site_name', 'Makombe Consultório Médico');
         SiteSetting::set('site_slogan', 'Aqui você tem saúde');
-        SiteSetting::set('phone_main', '+258 84 123 4567');
-        SiteSetting::set('email_main', 'info@makombe.co.mz');
-        SiteSetting::set('address', 'Av. 25 de Setembro, Nº 1234, Maputo, Moçambique');
-        SiteSetting::set('whatsapp_number', '258841234567');
+        SiteSetting::set('phone_main', '+258 84 117 88 57');
+        SiteSetting::set('email_main', 'info@makombe.com');
+        SiteSetting::set('address', ' Av. Amílcar Cabral, 1154 R/C, Maputo, Moçambique');
+        SiteSetting::set('whatsapp_number', '258841178857');
 
         // Carrossel (Imagens de exemplo do Unsplash)
         $carouselData = [
@@ -70,11 +70,11 @@ class ContentSeeder extends Seeder
 
         // Contactos
         $contactsData = [
-            ['type' => 'address', 'value' => 'Av. 25 de Setembro, Nº 1234, Maputo, Moçambique', 'order' => 1],
-            ['type' => 'phone', 'label' => 'Principal', 'value' => '+258 84 123 4567', 'order' => 1],
+            ['type' => 'address', 'value' => 'Av. Amílcar Cabral, 1154 R/C, Maputo, Moçambique', 'order' => 1],
+            ['type' => 'phone', 'label' => 'Principal', 'value' => '+258 84 117 88 57', 'order' => 1],
             ['type' => 'phone', 'label' => 'Secundário', 'value' => '+258 85 987 6543', 'order' => 2],
-            ['type' => 'email', 'label' => 'Geral', 'value' => 'info@makombe.co.mz', 'order' => 1],
-            ['type' => 'email', 'label' => 'Contacto', 'value' => 'contacto@makombe.co.mz', 'order' => 2],
+            ['type' => 'email', 'label' => 'Geral', 'value' => 'info@makombe.com', 'order' => 1],
+            ['type' => 'email', 'label' => 'Contacto', 'value' => 'contacto@makombe.com', 'order' => 2],
             ['type' => 'hours', 'label' => 'Semana', 'value' => 'Segunda a Sexta: 07:00 - 19:00', 'order' => 1],
             ['type' => 'hours', 'label' => 'Sábado', 'value' => 'Sábado: 08:00 - 14:00', 'order' => 2],
             ['type' => 'hours', 'label' => 'Urgências', 'value' => '24 horas', 'order' => 3],
